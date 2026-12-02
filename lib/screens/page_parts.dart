@@ -5,6 +5,7 @@ import '../l10n.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import 'crochet_guide_screen.dart';
 
 // Small pieces shared by the Home and Projects pages.
 
@@ -22,18 +23,10 @@ String fmtDate(BuildContext context, DateTime d) => context.isAr
     ? '${d.day}/${d.month}/${d.year}'
     : '${_months[d.month - 1]} ${d.day}, ${d.year}';
 
-/// Moon (dark mode) and pencil (edit name) buttons at the top of a page.
+/// Moon (dark mode) and book (Crochet Guide) buttons at the top of a page,
+/// same as on the Explore page.
 class HeaderButtons extends StatelessWidget {
   const HeaderButtons({super.key});
-
-  Future<void> _editName(BuildContext context) async {
-    final s = context.read<AppState>();
-    final name = await showDialog<String>(
-      context: context,
-      builder: (_) => _NameDialog(initial: s.userName),
-    );
-    if (name != null) s.setName(name);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -47,8 +40,11 @@ class HeaderButtons extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         CircleIconButton(
-          icon: Icons.edit_outlined,
-          onTap: () => _editName(context),
+          icon: Icons.menu_book_outlined,
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const CrochetGuideScreen()),
+          ),
         ),
       ],
     );
@@ -78,49 +74,6 @@ class ProgressBar extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-/// Small dialog to change the name shown in the Home greeting.
-class _NameDialog extends StatefulWidget {
-  final String initial;
-  const _NameDialog({required this.initial});
-
-  @override
-  State<_NameDialog> createState() => _NameDialogState();
-}
-
-class _NameDialogState extends State<_NameDialog> {
-  late final TextEditingController _c = TextEditingController(
-    text: widget.initial,
-  );
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  void _save() => Navigator.pop(context, _c.text.trim());
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(context.tr('display_name')),
-      content: TextField(
-        controller: _c,
-        autofocus: true,
-        textCapitalization: TextCapitalization.words,
-        onSubmitted: (_) => _save(),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(context.tr('cancel')),
-        ),
-        TextButton(onPressed: _save, child: Text(context.tr('save'))),
-      ],
     );
   }
 }
