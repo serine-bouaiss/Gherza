@@ -90,6 +90,7 @@ const Map<String, List<String>> _strings = {
   'timer': ['Timer', 'المؤقت'],
   'start_timer': ['Start', 'ابدأ'],
   'pause': ['Pause', 'إيقاف مؤقت'],
+  'resume': ['Resume', 'استئناف'],
   'mark_done': ['Mark as completed', 'تحديد كمكتمل'],
   'delete': ['Delete', 'حذف'],
   'time_spent': ['Time spent', 'الوقت المستغرق'],

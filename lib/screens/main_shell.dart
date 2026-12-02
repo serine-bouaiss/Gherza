@@ -5,6 +5,8 @@ import '../l10n.dart';
 import '../state/app_state.dart';
 import 'coming_soon_screen.dart';
 import 'explore_screen.dart';
+import 'home_screen.dart';
+import 'projects_screen.dart';
 
 /// Holds the 5 tabs and the bottom navigation bar.
 class MainShell extends StatelessWidget {
@@ -13,9 +15,9 @@ class MainShell extends StatelessWidget {
   // ONLY YOUR PAGES ARE ACTIVE.
   // Teammates will replace ComingSoonScreen with their real screens later.
   static const _pages = [
-    ComingSoonScreen(title: 'Home'), // Teammate's page
+    HomeScreen(), // Serine's page
     ExploreScreen(),
-    ComingSoonScreen(title: 'Projects'), // Seriene's page
+    ProjectsScreen(), // Serine's page
     ComingSoonScreen(title: 'Stash'), // Teammate's page
     ComingSoonScreen(title: 'Profile'), // Teammate's page
   ];
