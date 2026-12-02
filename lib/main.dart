@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'state/app_state.dart';
 import 'theme.dart';
-import 'screens/explore_screen.dart';
+import 'screens/main_shell.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -30,7 +30,8 @@ class GherzaApp extends StatelessWidget {
       builder: (context, child) =>
           Directionality(textDirection: TextDirection.ltr, child: child!),
 
-      home: const ExploreScreen(),
+      // MainShell holds the bottom bar; it opens on the Home tab.
+      home: const MainShell(),
     );
   }
 }

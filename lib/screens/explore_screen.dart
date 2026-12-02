@@ -7,7 +7,6 @@ import '../models.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets.dart';
-import 'coming_soon_screen.dart';
 import 'crochet_guide_screen.dart'; // Import for the ruler icon
 
 class Filters {
@@ -50,7 +49,6 @@ class ExploreScreen extends StatefulWidget {
 
 class _ExploreScreenState extends State<ExploreScreen> {
   int _tab = 0; // 0 For you, 1 All patterns, 2 Saved
-  int _navIndex = 1; // 1 = Explore (Current tab for bottom nav)
   String _query = '';
   Filters _filters = Filters();
 
@@ -215,52 +213,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
   @override
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
-
-    // Bottom navigation for teammates' pages
-    final pages = [
-      const ComingSoonScreen(title: 'Home'),
-      _buildBody(s), // Your Explore Screen
-      const ComingSoonScreen(title: 'Projects'),
-      const ComingSoonScreen(title: 'Stash'),
-      const ComingSoonScreen(title: 'Profile'),
-    ];
-
-    return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: IndexedStack(index: _navIndex, children: pages),
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _navIndex,
-        onDestinationSelected: (i) => setState(() => _navIndex = i),
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.home_outlined),
-            selectedIcon: const Icon(Icons.home),
-            label: context.tr('home'),
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.search),
-            label: context.tr('explore'),
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.add_box_outlined),
-            selectedIcon: const Icon(Icons.add_box),
-            label: context.tr('projects'),
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.inventory_2_outlined),
-            selectedIcon: const Icon(Icons.inventory_2),
-            label: context.tr('stash'),
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.person_outline),
-            selectedIcon: const Icon(Icons.person),
-            label: context.tr('profile'),
-          ),
-        ],
-      ),
-    );
+    // The bottom bar now lives in MainShell, so Explore only shows its content.
+    return _buildBody(s);
   }
 }
 
