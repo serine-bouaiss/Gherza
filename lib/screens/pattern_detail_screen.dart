@@ -7,7 +7,7 @@ import '../models.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets.dart';
-import 'auth_screen.dart';
+import 'auth/login_page.dart';
 
 class PatternDetailScreen extends StatelessWidget {
   final CrochetPattern pattern;
@@ -22,7 +22,7 @@ class PatternDetailScreen extends StatelessWidget {
     if (!_isLoggedIn(s)) {
       Navigator.push(
         context,
-        MaterialPageRoute(builder: (_) => const AuthScreen()),
+        MaterialPageRoute(builder: (_) => const LoginPage()),
       ).then((_) {
         if (s.isLoggedIn) action();
       });

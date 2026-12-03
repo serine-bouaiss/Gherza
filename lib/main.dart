@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'state/app_state.dart';
 import 'theme.dart';
-import 'screens/main_shell.dart';
+import 'screens/app_start.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -26,12 +26,14 @@ class GherzaApp extends StatelessWidget {
       darkTheme: buildTheme(Brightness.dark),
       themeMode: s.isDark ? ThemeMode.dark : ThemeMode.light,
 
-      // English Only (LTR)
-      builder: (context, child) =>
-          Directionality(textDirection: TextDirection.ltr, child: child!),
+      // Right-to-left when Arabic is chosen on the Welcome page.
+      builder: (context, child) => Directionality(
+        textDirection: s.isArabic ? TextDirection.rtl : TextDirection.ltr,
+        child: child!,
+      ),
 
-      // MainShell holds the bottom bar; it opens on the Home tab.
-      home: const MainShell(),
+      // Splash (1 s) -> Welcome the first time -> the app (no account needed).
+      home: const AppStart(),
     );
   }
 }

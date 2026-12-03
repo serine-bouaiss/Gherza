@@ -3,32 +3,37 @@ import 'package:provider/provider.dart';
 
 import '../l10n.dart';
 import '../state/app_state.dart';
-import 'coming_soon_screen.dart';
 import 'explore_screen.dart';
 import 'home_screen.dart';
+import 'profile/profile_page.dart';
 import 'projects_screen.dart';
+import 'stash/stash_page.dart';
 
 /// Holds the 5 tabs and the bottom navigation bar.
 class MainShell extends StatelessWidget {
   const MainShell({super.key});
 
-  // ONLY YOUR PAGES ARE ACTIVE.
-  // Teammates will replace ComingSoonScreen with their real screens later.
-  static const _pages = [
-    HomeScreen(), // Serine's page
-    ExploreScreen(),
-    ProjectsScreen(), // Serine's page
-    ComingSoonScreen(title: 'Stash'), // Teammate's page
-    ComingSoonScreen(title: 'Profile'), // Teammate's page
-  ];
-
   @override
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
+    final pages = [
+      const HomeScreen(), // Serine
+      const ExploreScreen(), // Malak
+      const ProjectsScreen(), // Serine
+      // Hind. Own messenger so Stash's messages ("Yarn saved", Undo) show
+      // above its + button instead of covering it.
+      const ScaffoldMessenger(child: StashPage()),
+      ProfilePage(
+        // Hind
+        pinned: s.pins.length,
+        projects: s.projects.length,
+        completed: s.done.length,
+      ),
+    ];
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: IndexedStack(index: s.tab, children: _pages),
+        child: IndexedStack(index: s.tab, children: pages),
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: s.tab,

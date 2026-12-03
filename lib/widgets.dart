@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import 'screens/auth_screen.dart';
+import 'screens/auth/login_page.dart';
 import 'l10n.dart';
 import 'models.dart';
 import 'screens/pattern_detail_screen.dart';
@@ -240,10 +240,10 @@ class HeartButton extends StatelessWidget {
     return GestureDetector(
       onTap: () {
         if (!s.isLoggedIn) {
-          // If not logged in, push AuthScreen
+          // If not logged in, open Hind's Log in page
           Navigator.push(
             context,
-            MaterialPageRoute(builder: (_) => const AuthScreen()),
+            MaterialPageRoute(builder: (_) => const LoginPage()),
           ).then((_) {
             // If they successfully log in, pin it
             if (s.isLoggedIn) {
