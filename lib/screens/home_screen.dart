@@ -7,6 +7,7 @@ import '../models.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import 'auth/auth_service.dart';
 import 'page_parts.dart';
 import 'pattern_detail_screen.dart';
 import 'project_detail_screen.dart';
@@ -27,7 +28,8 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
-    final name = s.userName.trim();
+    // Name of the signed-in account (Hind's AuthService).
+    final name = (AuthService.instance.user?.name ?? s.userName).trim();
     final greeting = context.tr(_greetingKey());
     final project = s.currentProject;
     final pattern = project == null ? null : patternById(project.patternId);

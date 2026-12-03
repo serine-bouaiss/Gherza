@@ -6,6 +6,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/sample_data.dart';
 import '../models.dart';
+import '../screens/auth/auth_service.dart';
+import '../screens/stash/stash_store.dart';
 
 /// The single place that holds all the app data.
 /// Screens listen to this state and update it through its methods.
@@ -13,7 +15,6 @@ import '../models.dart';
 class AppState extends ChangeNotifier {
   late SharedPreferences _prefs;
 
-  bool isLoggedIn = false;
   bool isDark = false;
   String lang = 'en'; // 'en' or 'ar'
   String userName = '';
@@ -32,13 +33,10 @@ class AppState extends ChangeNotifier {
 
   bool get isArabic => lang == 'ar';
 
-  // ---------- load / save ----------
-  void loginPlaceholder() {
-    isLoggedIn = true;
-    notifyListeners();
-  }
-  //hind will imlement it
+  /// Logged in = signed in with Hind's AuthService (screens/auth).
+  bool get isLoggedIn => AuthService.instance.isSignedIn;
 
+  // ---------- load / save ----------
   Future<void> load() async {
     _prefs = await SharedPreferences.getInstance();
     isDark = _prefs.getBool('dark') ?? false;
@@ -98,8 +96,9 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setLang(String lang) {
-    // isArabic = lang == 'ar';
+  void setLang(String l) {
+    lang = l; // 'en' or 'ar'
+    _prefs.setString('lang', l);
     notifyListeners();
   }
 
@@ -239,7 +238,13 @@ class AppState extends ChangeNotifier {
 
   // ---------- stash ----------
 
-  Set<int> get stashWeights => yarns.map((y) => y.weight).toSet();
+  /// Yarn weights in the Stash page (Hind's StashStore), used by Explore's
+  /// "Only patterns I can make with my stash" filter. "Medium (4)" -> 4.
+  Set<int> get stashWeights => StashStore.instance.yarns
+      .map((y) => RegExp(r'\((\d+)\)').firstMatch(y.weight)?.group(1))
+      .whereType<String>()
+      .map(int.parse)
+      .toSet();
 
   void addYarn(String name, String colorKey, int weight, int grams) {
     yarns.insert(
