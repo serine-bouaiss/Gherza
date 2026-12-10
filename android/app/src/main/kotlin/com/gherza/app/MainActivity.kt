@@ -1,4 +1,4 @@
-package com.example.gherza_mvp2
+package com.gherza.app
 
 import io.flutter.embedding.android.FlutterActivity
 
