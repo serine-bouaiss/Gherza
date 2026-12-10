@@ -1,32 +1,52 @@
 import 'package:sqflite/sqflite.dart';
 
+import '../../screens/stash/stash_models.dart';
 import 'gherza_database.dart';
 
 /// Reads and writes the `tools` table (hooks, needles, markers...).
-/// AppState keeps tools as a list of names, so a tool here is just its name.
 class ToolDao {
   ToolDao([GherzaDatabase? database])
-      : _database = database ?? GherzaDatabase.instance;
+    : _database = database ?? GherzaDatabase.instance;
   final GherzaDatabase _database;
 
   static const _table = 'tools';
 
-  /// All tool names, in the order they were added.
-  Future<List<String>> getTools() async {
+  /// All tools, most recently added first (same order as the Stash page).
+  Future<List<ToolItem>> getTools() async {
     final db = await _database.database;
-    final rows = await db.query(_table, orderBy: 'rowid ASC');
-    return rows.map((r) => r['name'] as String).toList();
+    final rows = await db.query(_table, orderBy: 'added_at DESC');
+    return rows.map(_fromMap).toList();
   }
 
-  /// Add a tool (does nothing if a tool with this name already exists).
-  Future<void> saveTool(String name) async {
+  /// Insert a new tool or update it if the id already exists
+  /// (Undo saves a deleted tool again, back at its old place).
+  Future<void> saveTool(ToolItem tool) async {
     final db = await _database.database;
-    await db.insert(_table, {'name': name},
-        conflictAlgorithm: ConflictAlgorithm.ignore);
+    await db.insert(
+      _table,
+      _toMap(tool),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 
-  Future<void> deleteTool(String name) async {
+  Future<void> deleteTool(String id) async {
     final db = await _database.database;
-    await db.delete(_table, where: 'name = ?', whereArgs: [name]);
+    await db.delete(_table, where: 'id = ?', whereArgs: [id]);
   }
+
+  Map<String, Object?> _toMap(ToolItem t) => {
+    'id': t.id,
+    'name': t.name,
+    'detail': t.detail,
+    'quantity': t.quantity,
+    'added_at': t.addedAt.microsecondsSinceEpoch,
+  };
+
+  ToolItem _fromMap(Map<String, Object?> m) => ToolItem(
+    id: m['id'] as String,
+    name: m['name'] as String,
+    detail: m['detail'] as String,
+    quantity: m['quantity'] as int,
+    addedAt: DateTime.fromMicrosecondsSinceEpoch(m['added_at'] as int),
+  );
 }

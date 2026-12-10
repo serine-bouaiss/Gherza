@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../cubits/pins_cubit.dart';
+import '../cubits/projects_cubit.dart';
 import '../data/sample_data.dart';
 import '../l10n.dart';
 import '../models.dart';
-import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'auth/login_page.dart';
@@ -13,28 +14,16 @@ class PatternDetailScreen extends StatelessWidget {
   final CrochetPattern pattern;
   const PatternDetailScreen({super.key, required this.pattern});
 
-  bool _isLoggedIn(AppState s) {
-    return s.isLoggedIn;
-  }
-
-  void _handleAuthAction(BuildContext context, VoidCallback action) {
-    final s = context.read<AppState>();
-    if (!_isLoggedIn(s)) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => const LoginPage()),
-      ).then((_) {
-        if (s.isLoggedIn) action();
-      });
-    } else {
-      action();
-    }
+  /// Runs [action] if signed in; guests go through Log in first.
+  Future<void> _handleAuthAction(
+      BuildContext context, VoidCallback action) async {
+    if (await ensureSignedIn(context) && context.mounted) action();
   }
 
   @override
   Widget build(BuildContext context) {
-    final s = context.watch<AppState>();
-    final pinned = s.isPinned(pattern.id);
+    final pinned =
+        context.select((PinsCubit c) => c.state.contains(pattern.id));
 
     return DefaultTabController(
       length: 4,
@@ -148,7 +137,7 @@ class PatternDetailScreen extends StatelessWidget {
                   Expanded(
                     child: OutlinedButton.icon(
                       onPressed: () => _handleAuthAction(context, () {
-                        s.togglePin(pattern.id);
+                        context.read<PinsCubit>().toggle(pattern.id);
                       }),
                       icon: Icon(
                         pinned ? Icons.favorite : Icons.favorite_border,
@@ -160,14 +149,18 @@ class PatternDetailScreen extends StatelessWidget {
                   Expanded(
                     flex: 2,
                     child: FilledButton(
-                      onPressed: () => _handleAuthAction(context, () {
+                      onPressed: () => _handleAuthAction(context, () async {
                         final messenger = ScaffoldMessenger.of(context);
-                        final started = s.startProject(pattern);
-                        final msg = context.tr(
-                          started ? 'project_started' : 'already_started',
-                        );
-                        Navigator.pop(context);
-                        messenger.showSnackBar(SnackBar(content: Text(msg)));
+                        final navigator = Navigator.of(context);
+                        final notStarted = context.tr('already_started');
+                        final startedMsg = context.tr('project_started');
+                        final started = await context
+                            .read<ProjectsCubit>()
+                            .start(pattern);
+                        navigator.pop();
+                        messenger.showSnackBar(SnackBar(
+                          content: Text(started ? startedMsg : notStarted),
+                        ));
                       }),
                       child: Text(context.tr('start_project')),
                     ),

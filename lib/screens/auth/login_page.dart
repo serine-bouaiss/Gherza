@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../core/gherza_widgets.dart';
+import '../../cubits/auth_cubit.dart';
 import '../../l10n.dart';
 import 'auth_service.dart';
 import 'reset_password_page.dart';
@@ -11,7 +13,7 @@ import 'verify_email_page.dart';
 /// returns true right away if signed in, otherwise opens Log in and
 /// returns true only if the user signed in (or signed up) there.
 Future<bool> ensureSignedIn(BuildContext context) async {
-  if (AuthService.instance.isSignedIn) return true;
+  if (context.read<AuthCubit>().state.isSignedIn) return true;
   final ok = await Navigator.of(context)
       .push<bool>(MaterialPageRoute(builder: (_) => const LoginPage()));
   return ok == true;
@@ -47,12 +49,12 @@ class _LoginPageState extends State<LoginPage> {
       _loading = true;
       _error = null;
     });
+    final auth = context.read<AuthCubit>();
     try {
-      await AuthService.instance
-          .signIn(email: _email.text, password: _password.text);
+      await auth.signIn(email: _email.text, password: _password.text);
       if (!mounted) return;
       // Email not verified yet: ask for it first.
-      if (AuthService.instance.pendingUser != null) {
+      if (auth.state.pendingUser != null) {
         final ok = await Navigator.of(context).push<bool>(
             MaterialPageRoute(builder: (_) => const VerifyEmailPage()));
         if (ok != true || !mounted) return;

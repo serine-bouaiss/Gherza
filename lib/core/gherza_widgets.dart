@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:provider/provider.dart';
 
 import '../l10n.dart';
-import '../state/app_state.dart';
 import '../theme.dart';
 
 // Shared look for Hind's pages (auth, stash, profile).
@@ -193,8 +191,6 @@ class GherzaBackButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Rebuild when the language changes (for the tooltip).
-    context.select<AppState, String>((s) => s.lang);
     return Align(
       alignment: AlignmentDirectional.centerStart,
       child: Tooltip(

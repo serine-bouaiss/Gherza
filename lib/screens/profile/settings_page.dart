@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../core/gherza_widgets.dart';
+import '../../cubits/auth_cubit.dart';
+import '../../cubits/settings_cubit.dart';
 import '../../l10n.dart';
-import '../../state/app_state.dart';
 import '../auth/auth_service.dart';
 import '../auth/login_page.dart';
 
@@ -18,7 +19,8 @@ class SettingsPage extends StatelessWidget {
 
   /// Pick العربية or English (same setting as on the Welcome page).
   Future<void> _chooseLanguage(BuildContext context) async {
-    final s = context.read<AppState>();
+    final settings = context.read<SettingsCubit>();
+    final current = settings.state.lang;
     final lang = await showDialog<String>(
       context: context,
       builder: (ctx) => SimpleDialog(
@@ -39,7 +41,7 @@ class SettingsPage extends StatelessWidget {
                         style: const TextStyle(
                             fontSize: 16, color: GherzaColors.ink)),
                   ),
-                  if (s.lang == code)
+                  if (current == code)
                     const Icon(Icons.check, color: GherzaColors.primary),
                 ],
               ),
@@ -47,7 +49,7 @@ class SettingsPage extends StatelessWidget {
         ],
       ),
     );
-    if (lang != null) s.setLang(lang);
+    if (lang != null) settings.setLang(lang);
   }
 
   /// Terms of use + Privacy policy live under "Privacy & data".
@@ -107,8 +109,8 @@ class SettingsPage extends StatelessWidget {
         ],
       ),
     );
-    if (ok != true) return;
-    await AuthService.instance.signOut();
+    if (ok != true || !context.mounted) return;
+    await context.read<AuthCubit>().signOut();
     if (!context.mounted) return;
     // Back to the app as a guest; clear Settings off the stack.
     Navigator.of(context).popUntil((r) => r.isFirst);
@@ -116,14 +118,14 @@ class SettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = context.watch<AppState>(); // rebuild when a setting changes
+    final settings = context.read<SettingsCubit>();
+    final s = context.watch<SettingsCubit>().state; // rebuild on changes
     return Scaffold(
       backgroundColor: GherzaColors.cream,
       body: SafeArea(
-        child: ListenableBuilder(
-          listenable: AuthService.instance,
-          builder: (context, _) {
-            final user = AuthService.instance.user; // null = guest
+        child: BlocBuilder<AuthCubit, AuthState>(
+          builder: (context, auth) {
+            final user = auth.user; // null = guest
             return ListView(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
               children: [
@@ -160,7 +162,8 @@ class SettingsPage extends StatelessWidget {
                     title: context.tr('appearance'),
                     subtitle: context
                         .tr(s.isDark ? 'dark_mode' : 'light_mode'),
-                    trailing: _Toggle(value: s.isDark, onChanged: s.setDark),
+                    trailing: _Toggle(
+                        value: s.isDark, onChanged: settings.setDark),
                   ),
                   _Tile(
                     icon: Icons.language,
@@ -190,13 +193,15 @@ class SettingsPage extends StatelessWidget {
                     icon: Icons.notifications_none,
                     title: context.tr('row_reminders'),
                     trailing: _Toggle(
-                        value: s.rowReminders, onChanged: s.setRowReminders),
+                        value: s.rowReminders,
+                        onChanged: settings.setRowReminders),
                   ),
                   _Tile(
                     icon: Icons.star_outline,
                     title: context.tr('new_patterns'),
                     trailing: _Toggle(
-                        value: s.newPatterns, onChanged: s.setNewPatterns),
+                        value: s.newPatterns,
+                        onChanged: settings.setNewPatterns),
                   ),
                 ]),
                 Padding(

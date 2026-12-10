@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../core/gherza_widgets.dart';
+import '../../cubits/auth_cubit.dart';
 import '../../l10n.dart';
 import 'auth_service.dart';
 
@@ -27,13 +29,18 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
     FocusScope.of(context).unfocus();
     if (!(_formKey.currentState?.validate() ?? false)) return;
     setState(() => _loading = true);
-    await AuthService.instance.sendPasswordReset(_email.text);
-    if (mounted) {
-      setState(() {
-        _loading = false;
-        _sent = true;
-      });
+    String? error;
+    try {
+      await context.read<AuthCubit>().sendPasswordReset(_email.text);
+    } on AuthException catch (e) {
+      error = e.message;
     }
+    if (!mounted) return;
+    setState(() {
+      _loading = false;
+      _sent = error == null;
+    });
+    if (error != null) showGherzaSnack(context, context.tr(error));
   }
 
   @override

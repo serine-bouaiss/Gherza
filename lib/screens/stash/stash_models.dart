@@ -46,6 +46,7 @@ class YarnItem {
     required this.weight,
     required this.quantity,
     required this.unit,
+    required this.addedAt,
   });
 
   final String id;
@@ -55,6 +56,12 @@ class YarnItem {
   final String weight; // e.g. "Medium (4)"
   final double quantity;
   final String unit; // g, oz, skeins
+  /// Newest first in the list; Undo puts an item back at its old place.
+  final DateTime addedAt;
+
+  /// The number in the weight name: "Medium (4)" -> 4.
+  int? get weightNumber =>
+      int.tryParse(RegExp(r'\((\d+)\)').firstMatch(weight)?.group(1) ?? '');
 
   String get quantityLabel => '${_fmt(quantity)} $unit';
 
@@ -67,6 +74,7 @@ class ToolItem {
   const ToolItem({
     required this.id,
     required this.name,
+    required this.addedAt,
     this.detail = '',
     this.quantity = 1,
   });
@@ -75,4 +83,5 @@ class ToolItem {
   final String name;
   final String detail;
   final int quantity;
+  final DateTime addedAt; // newest first, like yarns
 }

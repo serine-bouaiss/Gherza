@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'cubits/pins_cubit.dart';
 import 'screens/auth/login_page.dart';
 import 'l10n.dart';
 import 'models.dart';
 import 'screens/pattern_detail_screen.dart';
-import 'state/app_state.dart';
 import 'theme.dart';
 
 const levelKeys = ['beginner', 'intermediate', 'advanced'];
@@ -234,26 +234,13 @@ class HeartButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = context.watch<AppState>();
-    final pinned = s.isPinned(patternId);
+    final pinned = context.select((PinsCubit c) => c.state.contains(patternId));
 
     return GestureDetector(
-      onTap: () {
-        if (!s.isLoggedIn) {
-          // If not logged in, open Hind's Log in page
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const LoginPage()),
-          ).then((_) {
-            // If they successfully log in, pin it
-            if (s.isLoggedIn) {
-              s.togglePin(patternId);
-            }
-          });
-        } else {
-          // Already logged in, just pin it
-          s.togglePin(patternId);
-        }
+      onTap: () async {
+        // Guests go through Hind's Log in page first; pin if they sign in.
+        final pins = context.read<PinsCubit>();
+        if (await ensureSignedIn(context)) pins.toggle(patternId);
       },
       child: Container(
         width: 36,
@@ -279,7 +266,7 @@ class PatternCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isAr = context.watch<AppState>().isArabic;
+    final isAr = context.isAr;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () => Navigator.push(

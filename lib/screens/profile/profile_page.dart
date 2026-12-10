@@ -1,30 +1,23 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../core/gherza_widgets.dart';
+import '../../cubits/auth_cubit.dart';
+import '../../cubits/pins_cubit.dart';
+import '../../cubits/projects_cubit.dart';
+import '../../cubits/settings_cubit.dart';
 import '../../data/sample_data.dart';
 import '../../l10n.dart';
-import '../../state/app_state.dart';
 import '../../theme.dart';
 import '../../widgets.dart' show PatternCard, PageHeader, CircleIconButton;
-import '../auth/auth_service.dart';
 import '../auth/login_page.dart';
 import '../crochet_guide_screen.dart';
 import 'settings_page.dart';
 
 /// Profile tab. Header: Crochet Guide + Settings buttons (same size as the
-/// icons on the other tabs). Counters come from the shared AppState.
+/// icons on the other tabs). Counters come from the Pins and Projects cubits.
 class ProfilePage extends StatefulWidget {
-  const ProfilePage({
-    super.key,
-    this.pinned = 0,
-    this.projects = 0,
-    this.completed = 0,
-  });
-
-  final int pinned;
-  final int projects;
-  final int completed;
+  const ProfilePage({super.key});
 
   @override
   State<ProfilePage> createState() => _ProfilePageState();
@@ -46,17 +39,17 @@ class _ProfilePageState extends State<ProfilePage> {
 
   @override
   Widget build(BuildContext context) {
-    final app = context.watch<AppState>();
-    final pinned = samplePatterns.where((p) => app.isPinned(p.id)).toList();
-    final totalSeconds = app.projects.fold<int>(0, (a, p) => a + p.seconds);
+    final pins = context.watch<PinsCubit>().state;
+    final projects = context.watch<ProjectsCubit>().state;
+    final level = context.select((SettingsCubit c) => c.state.level);
+    final pinned = samplePatterns.where((p) => pins.contains(p.id)).toList();
 
     return Scaffold(
       backgroundColor: GherzaColors.cream,
       body: SafeArea(
-        child: ListenableBuilder(
-          listenable: AuthService.instance,
-          builder: (context, _) {
-            final user = AuthService.instance.user; // null = guest
+        child: BlocBuilder<AuthCubit, AuthState>(
+          builder: (context, auth) {
+            final user = auth.user; // null = guest
             final name = user?.name ?? context.tr('guest');
             return Column(
               children: [
@@ -118,8 +111,8 @@ class _ProfilePageState extends State<ProfilePage> {
                           children: [
                             _Chip(
                                 icon: Icons.emoji_events_outlined,
-                                label: context
-                                    .tr(_levels[app.userLevel.clamp(0, 2)])),
+                                label:
+                                    context.tr(_levels[level.clamp(0, 2)])),
                             _Chip(
                                 icon: Icons.calendar_today_outlined,
                                 label: context.tr('member_since').replaceAll(
@@ -132,15 +125,15 @@ class _ProfilePageState extends State<ProfilePage> {
                       Row(
                         children: [
                           _Stat(
-                              value: widget.pinned,
+                              value: pins.length,
                               label: context.tr('pinned')),
                           const SizedBox(width: 10),
                           _Stat(
-                              value: widget.projects,
+                              value: projects.projects.length,
                               label: context.tr('projects')),
                           const SizedBox(width: 10),
                           _Stat(
-                              value: widget.completed,
+                              value: projects.done.length,
                               label: context.tr('completed')),
                         ],
                       ),
@@ -162,7 +155,7 @@ class _ProfilePageState extends State<ProfilePage> {
                                         fontSize: 15,
                                         color: GherzaColors.ink)),
                               ),
-                              Text(fmtDuration(context, totalSeconds),
+                              Text(fmtDuration(context, projects.totalSeconds),
                                   style: const TextStyle(
                                       fontSize: 18,
                                       fontWeight: FontWeight.w600,

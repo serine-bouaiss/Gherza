@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../cubits/projects_cubit.dart';
 import '../data/sample_data.dart';
 import '../l10n.dart';
 import '../models.dart';
-import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'page_parts.dart';
@@ -12,8 +12,9 @@ import 'page_parts.dart';
 /// The page of one project in progress: progress, current step,
 /// row counter, timer and notes.
 ///
-/// The row count, timer and step are saved in AppState, so leaving the page
-/// and coming back (or pausing and resuming) carries on where it stopped.
+/// The row count, timer and step are kept by the ProjectsCubit and saved in
+/// the database, so leaving the page and coming back (or pausing and
+/// resuming) carries on where it stopped.
 /// The timer keeps running if you leave this page without pausing.
 class ProjectDetailScreen extends StatefulWidget {
   final Project project;
@@ -40,7 +41,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
     super.dispose();
   }
 
-  Future<void> _confirmReset(AppState s, Project p) async {
+  Future<void> _confirmReset(ProjectsCubit projects, Project p) async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -57,23 +58,27 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
         ],
       ),
     );
-    if (ok == true) s.resetRow(p);
+    if (ok == true) projects.resetRow(p.id);
   }
 
-  void _complete(AppState s, Project p) {
-    s.completeProject(p); // also stops its timer
+  void _complete(ProjectsCubit projects, Project p) {
+    projects.complete(p.id); // also stops its timer
     Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
-    final s = context.watch<AppState>();
-    final p = widget.project;
+    final projects = context.read<ProjectsCubit>();
+    // The latest version of this project (it changes with every row/second).
+    final id = widget.project.id;
+    final (p, running) = context.select(
+      (ProjectsCubit c) => (c.state.byId(id), c.state.runningId == id),
+    );
+    if (p == null) return const Scaffold(); // deleted
     final pattern = widget.pattern;
     final steps = stepsFor(pattern.category);
     final step = p.stepIndex.clamp(0, steps.length - 1);
     final isLastStep = step == steps.length - 1;
-    final running = s.runningProjectId == p.id;
     final label = TextStyle(color: context.muted, fontSize: 13);
 
     return Scaffold(
@@ -181,7 +186,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
                 _CounterButton(
                   icon: Icons.remove,
                   filled: false,
-                  onTap: p.currentRow > 0 ? () => s.decRow(p) : null,
+                  onTap: p.currentRow > 0 ? () => projects.decRow(id) : null,
                 ),
                 ConstrainedBox(
                   constraints: const BoxConstraints(minWidth: 72),
@@ -197,12 +202,14 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
                 _CounterButton(
                   icon: Icons.add,
                   filled: true,
-                  onTap: p.currentRow < p.totalRows ? () => s.incRow(p) : null,
+                  onTap: p.currentRow < p.totalRows
+                      ? () => projects.incRow(id)
+                      : null,
                 ),
                 const Spacer(),
                 TextButton.icon(
                   onPressed: p.currentRow > 0
-                      ? () => _confirmReset(s, p)
+                      ? () => _confirmReset(projects, p)
                       : null,
                   icon: const Icon(Icons.refresh, size: 18),
                   label: Text(context.tr('reset')),
@@ -235,7 +242,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
                 ),
                 if (running)
                   OutlinedButton(
-                    onPressed: () => s.toggleTimer(p),
+                    onPressed: () => projects.toggleTimer(id),
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size(110, 44),
                     ),
@@ -243,7 +250,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
                   )
                 else
                   FilledButton(
-                    onPressed: () => s.toggleTimer(p),
+                    onPressed: () => projects.toggleTimer(id),
                     style: FilledButton.styleFrom(
                       minimumSize: const Size(110, 44),
                     ),
@@ -265,7 +272,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
               controller: _note,
               minLines: 2,
               maxLines: 5,
-              onChanged: (v) => s.setNote(p, v),
+              onChanged: (v) => projects.setNote(id, v),
               decoration: InputDecoration(
                 hintText: context.tr('note_hint'),
                 border: InputBorder.none,
@@ -286,7 +293,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
                 flex: 2,
                 child: OutlinedButton(
                   onPressed: step > 0
-                      ? () => s.setStep(p, step - 1, steps.length)
+                      ? () => projects.setStep(id, step - 1, steps.length)
                       : null,
                   child: Text(context.tr('previous')),
                 ),
@@ -296,8 +303,8 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
                 flex: isLastStep ? 3 : 2,
                 child: FilledButton(
                   onPressed: isLastStep
-                      ? () => _complete(s, p)
-                      : () => s.setStep(p, step + 1, steps.length),
+                      ? () => _complete(projects, p)
+                      : () => projects.setStep(id, step + 1, steps.length),
                   child: Text(
                     context.tr(isLastStep ? 'mark_done' : 'next_step'),
                   ),

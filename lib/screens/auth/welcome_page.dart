@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../cubits/settings_cubit.dart';
 import '../../l10n.dart';
-import '../../state/app_state.dart';
 import '../../theme.dart';
 import '../../widgets.dart';
 import 'login_page.dart';
@@ -10,23 +10,24 @@ import 'signup_page.dart';
 
 /// First-launch page: choose language and skill level, then create an
 /// account, log in, or skip and browse as a guest.
-/// Shown only once (AppState.onboarded); see AppStart.
+/// Shown only once (SettingsState.onboarded); see AppStart.
 class WelcomePage extends StatelessWidget {
   const WelcomePage({super.key});
 
   /// Opens Sign up / Log in. If the user ends up signed in, the welcome
   /// is done and AppStart shows the app.
   Future<void> _openAuth(BuildContext context, Widget page) async {
-    final s = context.read<AppState>();
+    final settings = context.read<SettingsCubit>();
     final ok = await Navigator.of(
       context,
     ).push<bool>(MaterialPageRoute(builder: (_) => page));
-    if (ok == true) s.finishOnboarding();
+    if (ok == true) settings.finishOnboarding();
   }
 
   @override
   Widget build(BuildContext context) {
-    final s = context.watch<AppState>();
+    final settings = context.read<SettingsCubit>();
+    final s = context.watch<SettingsCubit>().state;
     const titleStyle = TextStyle(fontSize: 16, fontWeight: FontWeight.w700);
 
     return Scaffold(
@@ -52,7 +53,7 @@ class WelcomePage extends StatelessWidget {
                   child: PillChip(
                     label: 'العربية',
                     selected: s.isArabic,
-                    onTap: () => s.setLang('ar'),
+                    onTap: () => settings.setLang('ar'),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -60,7 +61,7 @@ class WelcomePage extends StatelessWidget {
                   child: PillChip(
                     label: 'English',
                     selected: !s.isArabic,
-                    onTap: () => s.setLang('en'),
+                    onTap: () => settings.setLang('en'),
                   ),
                 ),
               ],
@@ -74,8 +75,8 @@ class WelcomePage extends StatelessWidget {
               _LevelOption(
                 title: context.tr(levelKeys[i]),
                 subtitle: context.tr('lvl_${levelKeys[i]}_sub'),
-                selected: s.userLevel == i,
-                onTap: () => s.setLevel(i),
+                selected: s.level == i,
+                onTap: () => settings.setLevel(i),
               ),
               const SizedBox(height: 10),
             ],
@@ -99,7 +100,7 @@ class WelcomePage extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             TextButton(
-              onPressed: s.finishOnboarding,
+              onPressed: settings.finishOnboarding,
               style: TextButton.styleFrom(foregroundColor: context.ink),
               child: Text(context.tr('skip')),
             ),

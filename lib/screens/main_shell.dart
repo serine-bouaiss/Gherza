@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../cubits/nav_cubit.dart';
 import '../l10n.dart';
-import '../state/app_state.dart';
 import 'explore_screen.dart';
 import 'home_screen.dart';
 import 'profile/profile_page.dart';
@@ -15,26 +15,24 @@ class MainShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = context.watch<AppState>();
-    final pages = [
-      const HomeScreen(), // Serine
-      const ExploreScreen(), // Malak
-      const ProjectsScreen(), // Serine
-      const ScaffoldMessenger(child: StashPage()),
-      ProfilePage(
-        pinned: s.pins.length,
-        projects: s.projects.length,
-        completed: s.done.length,
-      ),
-    ];
+    final tab = context.watch<NavCubit>().state;
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: IndexedStack(index: s.tab, children: pages),
+        child: IndexedStack(
+          index: tab,
+          children: const [
+            HomeScreen(), // Serine
+            ExploreScreen(), // Malak
+            ProjectsScreen(), // Serine
+            ScaffoldMessenger(child: StashPage()), // Hind
+            ProfilePage(), // Hind
+          ],
+        ),
       ),
       bottomNavigationBar: NavigationBar(
-        selectedIndex: s.tab,
-        onDestinationSelected: s.setTab,
+        selectedIndex: tab,
+        onDestinationSelected: context.read<NavCubit>().select,
         destinations: [
           NavigationDestination(
             icon: const Icon(Icons.home_outlined),

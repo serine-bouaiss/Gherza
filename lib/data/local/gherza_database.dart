@@ -11,7 +11,8 @@ class GherzaDatabase {
   static final GherzaDatabase instance = GherzaDatabase._();
 
   static const _fileName = 'gherza.db';
-  static const _version = 1;
+  // 2: yarns / tools store what the Stash page uses (YarnItem / ToolItem).
+  static const _version = 2;
 
   Database? _db;
   Future<Database>? _opening;
@@ -59,26 +60,48 @@ class GherzaDatabase {
         pinned_at  TEXT NOT NULL
       )
     ''');
+    _createStashTables(batch);
+    await batch.commit(noResult: true);
+  }
+
+  /// Yarns and tools as the Stash page shows them (YarnItem / ToolItem).
+  /// `added_at` = microseconds since 1970, newest first.
+  void _createStashTables(Batch batch) {
     batch.execute('''
       CREATE TABLE yarns (
-        id        TEXT PRIMARY KEY,
-        name      TEXT NOT NULL,
-        color_key TEXT NOT NULL,
-        weight    INTEGER NOT NULL,
-        grams     INTEGER NOT NULL
+        id         TEXT PRIMARY KEY,
+        name       TEXT NOT NULL,
+        color_name TEXT NOT NULL,
+        color      INTEGER NOT NULL,
+        weight     TEXT NOT NULL,
+        quantity   REAL NOT NULL,
+        unit       TEXT NOT NULL,
+        added_at   INTEGER NOT NULL
       )
     ''');
     batch.execute('''
       CREATE TABLE tools (
-        name TEXT PRIMARY KEY
+        id       TEXT PRIMARY KEY,
+        name     TEXT NOT NULL,
+        detail   TEXT NOT NULL DEFAULT '',
+        quantity INTEGER NOT NULL DEFAULT 1,
+        added_at INTEGER NOT NULL
       )
     ''');
-    await batch.commit(noResult: true);
   }
 
-  /// Add a `if (oldVersion < 2) { ... }` block here whenever the schema
+  /// Add a `if (oldVersion < N) { ... }` block here whenever the schema
   /// changes, and raise [_version].
-  Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {}
+  Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      // Version 1 yarns / tools were never used by the app: replace them.
+      final batch = db.batch();
+      batch.execute('DROP TABLE IF EXISTS yarns');
+      batch.execute('DROP TABLE IF EXISTS tools');
+      _createStashTables(batch);
+      await batch.commit(noResult: true);
+    }
+  }
 
   /// Deletes every row (for example on log out). Tables are kept.
   Future<void> clearAll() async {

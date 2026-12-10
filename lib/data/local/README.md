@@ -1,39 +1,40 @@
-# Local database (sqflite) – new files only
+# Local database (sqflite)
 
-## 1. Packages (the only existing file you edit: pubspec.yaml)
-    flutter pub add sqflite path
-(or add `sqflite: ^2.4.1` and `path: ^1.9.0` under `dependencies:`)
+Packages: `sqflite` and `path` (already in pubspec.yaml).
 
-## 2. Files in this folder (lib/data/local/)
+## Files in this folder (lib/data/local/)
 | File | What it does |
 |------|--------------|
 | gherza_database.dart | Opens `gherza.db`, creates tables projects / pins / yarns / tools |
 | project_dao.dart | getProjects(), getProject(id), saveProject(project), deleteProject(id) |
 | pin_dao.dart     | getPins(), isPinned(id), savePin(id), deletePin(id) |
 | yarn_dao.dart    | getYarns(), saveYarn(yarn), deleteYarn(id) |
-| tool_dao.dart    | getTools(), saveTool(name), deleteTool(name) |
+| tool_dao.dart    | getTools(), saveTool(tool), deleteTool(id) |
 
-They use the existing `Project` and `Yarn` classes from `lib/models.dart` as they are.
-`main.dart`, `app_state.dart` and the screens are NOT touched, so nothing changes
-until someone calls these classes.
+Projects use `Project` from `lib/models.dart`. Yarns and tools use the
+Stash page's `YarnItem` / `ToolItem` from `lib/screens/stash/stash_models.dart`.
 
-## 3. How AppState can use them later (example, not applied)
-    final _projects = ProjectDao();  final _pins = PinDao();
-    final _yarns = YarnDao();        final _tools = ToolDao();
+## How the app uses it
 
-    // load():
-    projects.addAll(await _projects.getProjects());
-    pins.addAll(await _pins.getPins());
-    yarns.addAll(await _yarns.getYarns());
-    tools.addAll(await _tools.getTools());
+    screens  ->  cubits (lib/cubits)  ->  repositories (lib/data/repositories)  ->  DAOs (here)
 
-    // startProject():  _projects.saveProject(newProject);
-    // incRow(p):       _projects.saveProject(p);
-    // deleteProject(p):_projects.deleteProject(p.id);
-    // togglePin(id):   pinned ? _pins.savePin(id) : _pins.deletePin(id);
-    // addYarn(...):    _yarns.saveYarn(yarn);   deleteYarn(y): _yarns.deleteYarn(y.id);
-    // addTool(n):      _tools.saveTool(n);      removeTool(n): _tools.deleteTool(n);
+Screens never call the DAOs. A Cubit changes its state and asks its
+repository to save; the repository calls the DAO. For example, pinning a
+pattern: `PinsCubit.toggle(id)` -> `PinsRepository.pin(id)` -> `PinDao.savePin(id)`.
 
-Note: AppState currently saves the same data with SharedPreferences. Switching
-to the database needs a one-time copy of old data (or a fresh start), and
-`sqflite` does not run on Flutter web (use Android/iOS/desktop for testing).
+## Versions
+- **1**: first version (Hind).
+- **2**: `yarns` and `tools` store what the Stash page shows (color name and
+  color, weight like "Medium (4)", quantity + unit, tool notes and count, and
+  `added_at` so the list stays newest first and Undo puts an item back in
+  place). Phones with version 1 are upgraded automatically; the version 1
+  yarns / tools tables were never used by the app, so nothing is lost.
+
+To change the tables later: raise `_version` in gherza_database.dart and add an
+`if (oldVersion < N)` block in `_onUpgrade`.
+
+Projects and pins saved by older versions of the app (SharedPreferences) are
+copied into the database once, the first time the new version starts.
+
+`sqflite` does not run on Flutter web: on web the app works but saves nothing.
+Use Android or iOS to test.

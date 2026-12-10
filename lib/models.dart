@@ -67,18 +67,21 @@ class CrochetPattern {
 }
 
 /// A project the user started from a pattern.
+///
+/// Immutable: to change a project, make an updated copy with [copyWith]
+/// (that is how the ProjectsCubit notices the change).
 class Project {
   final String id;
   final String patternId;
   final DateTime startedAt;
-  int currentRow;
+  final int currentRow;
   final int totalRows;
-  int seconds;
-  bool completed;
-  int stepIndex;
-  String note;
+  final int seconds;
+  final bool completed;
+  final int stepIndex;
+  final String note;
 
-  Project({
+  const Project({
     required this.id,
     required this.patternId,
     required this.startedAt,
@@ -92,6 +95,27 @@ class Project {
 
   double get progress => totalRows == 0 ? 0 : currentRow / totalRows;
 
+  Project copyWith({
+    int? currentRow,
+    int? seconds,
+    bool? completed,
+    int? stepIndex,
+    String? note,
+  }) =>
+      Project(
+        id: id,
+        patternId: patternId,
+        startedAt: startedAt,
+        totalRows: totalRows,
+        currentRow: currentRow ?? this.currentRow,
+        seconds: seconds ?? this.seconds,
+        completed: completed ?? this.completed,
+        stepIndex: stepIndex ?? this.stepIndex,
+        note: note ?? this.note,
+      );
+
+  // toJson / fromJson: only used to copy projects saved by older versions
+  // of the app (SharedPreferences) into the database, once.
   Map<String, dynamic> toJson() => {
     'id': id,
     'patternId': patternId,
@@ -117,46 +141,5 @@ class Project {
   );
 }
 
-/// A yarn in the stash.
-class Yarn {
-  final String id;
-  final String name;
-  final String colorKey; // key of yarnColors
-  final int weight; // 3, 4 or 5
-  final int grams;
-
-  const Yarn({
-    required this.id,
-    required this.name,
-    required this.colorKey,
-    required this.weight,
-    required this.grams,
-  });
-
-  Map<String, dynamic> toJson() => {
-    'id': id,
-    'name': name,
-    'colorKey': colorKey,
-    'weight': weight,
-    'grams': grams,
-  };
-
-  factory Yarn.fromJson(Map<String, dynamic> j) => Yarn(
-    id: j['id'] as String,
-    name: j['name'] as String,
-    colorKey: j['colorKey'] as String,
-    weight: j['weight'] as int,
-    grams: j['grams'] as int,
-  );
-}
-
-const Map<String, Color> yarnColors = {
-  'pink': Color(0xFFC27BA0),
-  'cream': Color(0xFFF3E3D0),
-  'sage': Color(0xFF9CB59A),
-  'blue': Color(0xFF8FB4D9),
-  'yellow': Color(0xFFF2D36B),
-  'purple': Color(0xFFB68DB5),
-  'white': Color(0xFFFFFFFF),
-  'black': Color(0xFF2B2B2B),
-};
+// Stash items (yarns and tools) are YarnItem / ToolItem in
+// screens/stash/stash_models.dart.

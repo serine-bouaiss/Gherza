@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../core/gherza_widgets.dart';
+import '../../cubits/stash_cubit.dart';
 import '../../l10n.dart';
 import 'stash_models.dart';
-import 'stash_store.dart';
 
 class AddYarnPage extends StatefulWidget {
   const AddYarnPage({super.key});
@@ -55,8 +56,10 @@ class _AddYarnPageState extends State<AddYarnPage> {
     FocusScope.of(context).unfocus();
     if (!(_formKey.currentState?.validate() ?? false)) return;
     final s = _swatches[_swatch];
-    StashStore.instance.addYarn(YarnItem(
-      id: DateTime.now().microsecondsSinceEpoch.toString(),
+    final now = DateTime.now();
+    context.read<StashCubit>().saveYarn(YarnItem(
+      id: now.microsecondsSinceEpoch.toString(),
+      addedAt: now,
       name: _name.text.trim(),
       colorName: s.name,
       color: s.color,

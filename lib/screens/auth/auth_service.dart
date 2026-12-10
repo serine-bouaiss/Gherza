@@ -1,3 +1,7 @@
+import 'dart:async';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
 class AuthUser {
@@ -29,30 +33,31 @@ class AuthException implements Exception {
   String toString() => message;
 }
 
-class _Account {
-  _Account(this.name, this.password, this.createdAt, {this.verified = false});
-  final String name;
-  final String password;
-  final DateTime createdAt;
-  bool verified;
-}
-
-/// Mock auth so the whole flow runs today without a backend.
+/// Real accounts with Firebase Authentication (project gherza-615a7).
+///
+/// - Accounts: Firebase console > Authentication > Users.
+/// - Profiles: Firebase console > Firestore > users > {user id}
+///   (name, email, level, lang, createdAt, updatedAt).
+/// - Firebase keeps the user logged in after the app is closed.
 ///
 /// The UI only calls signUp / signIn / sendVerificationEmail /
-/// refreshVerification / sendPasswordReset / signOut. In the Firebase step
-/// only the bodies below change, the pages stay the same.
-/// Demo login: malak@example.com / password123 (already verified)
+/// refreshVerification / sendPasswordReset / signOut, through AuthCubit.
 class AuthService extends ChangeNotifier {
-  AuthService._();
+  AuthService._() {
+    _current = _toAuthUser(_auth.currentUser);
+    // Fires on log in, log out, and profile changes (name, verified email).
+    _auth.userChanges().listen((u) => _set(u));
+  }
   static final AuthService instance = AuthService._();
 
-  final Map<String, _Account> _accounts = {
-    'malak@example.com': _Account(
-        'Malak', 'password123', DateTime(2026, 12, 1),
-        verified: true),
-  };
+  FirebaseAuth get _auth => FirebaseAuth.instance;
+  FirebaseFirestore get _db => FirebaseFirestore.instance;
+
   AuthUser? _current; // signed in, but maybe not verified yet
+
+  // Settings saved in the profile. Set by [useSettings].
+  int _level = 0;
+  String _lang = 'en';
 
   /// The signed-in user with a verified email. null = guest.
   /// Everything in the app (Profile, Settings, ensureSignedIn) uses this,
@@ -70,59 +75,141 @@ class AuthService extends ChangeNotifier {
       {required String name,
       required String email,
       required String password}) async {
-    await Future<void>.delayed(const Duration(milliseconds: 400));
-    final key = email.trim().toLowerCase();
-    if (_accounts.containsKey(key)) {
-      throw const AuthException('err_exists');
-    }
-    final now = DateTime.now();
-    _accounts[key] = _Account(name.trim(), password, now);
-    _current = AuthUser(name: name.trim(), email: key, createdAt: now);
-    notifyListeners();
+    await _run(() async {
+      final cred = await _auth.createUserWithEmailAndPassword(
+          email: email.trim(), password: password);
+      final u = cred.user!;
+      // The account exists now. If a step below fails, the sign up still
+      // counts: the user can resend the email from the Verify page.
+      try {
+        await u.updateDisplayName(name.trim());
+        await u.reload();
+      } on FirebaseAuthException catch (e) {
+        debugPrint('Name not saved: ${e.code}');
+      }
+      _set(_auth.currentUser);
+      _saveProfile();
+      try {
+        await u.sendEmailVerification();
+      } on FirebaseAuthException catch (e) {
+        debugPrint('Verification email not sent: ${e.code}');
+      }
+    });
   }
 
   Future<void> signIn(
       {required String email, required String password}) async {
-    await Future<void>.delayed(const Duration(milliseconds: 400));
-    final key = email.trim().toLowerCase();
-    final acc = _accounts[key];
-    if (acc == null || acc.password != password) {
-      throw const AuthException('err_wrong');
-    }
-    _current = AuthUser(
-        name: acc.name,
-        email: key,
-        createdAt: acc.createdAt,
-        emailVerified: acc.verified);
-    notifyListeners();
+    await _run(() async {
+      await _auth.signInWithEmailAndPassword(
+          email: email.trim(), password: password);
+      _set(_auth.currentUser);
+      if (isSignedIn) _saveProfile();
+    });
   }
 
   /// Sends (or re-sends) the verification link.
-  /// Firebase: FirebaseAuth.instance.currentUser!.sendEmailVerification()
   Future<void> sendVerificationEmail() async {
-    await Future<void>.delayed(const Duration(milliseconds: 400));
+    await _run(() async {
+      await _auth.currentUser?.sendEmailVerification();
+    });
   }
 
-  /// Asks "has the user opened the link yet?" and returns the answer.
-  /// MOCK: always says yes, so the flow can be tried without email.
-  /// Firebase: await currentUser.reload(); return currentUser.emailVerified
+  /// Asks Firebase "has the user opened the link yet?" and returns the answer.
   Future<bool> refreshVerification() async {
-    await Future<void>.delayed(const Duration(milliseconds: 400));
-    final u = _current;
-    if (u == null) return false;
-    _accounts[u.email]?.verified = true;
-    _current = u.copyWith(emailVerified: true);
-    notifyListeners();
-    return true;
+    return _run(() async {
+      final u = _auth.currentUser;
+      if (u == null) return false;
+      await u.reload();
+      _set(_auth.currentUser);
+      if (isSignedIn) _saveProfile();
+      return isSignedIn;
+    });
   }
 
-  /// Always succeeds so we never reveal which emails have accounts.
+  /// Firebase does not say whether the email has an account,
+  /// so we never reveal which emails are registered.
   Future<void> sendPasswordReset(String email) async {
-    await Future<void>.delayed(const Duration(milliseconds: 400));
+    await _run(() => _auth.sendPasswordResetEmail(email: email.trim()));
   }
 
   Future<void> signOut() async {
-    _current = null;
+    await _auth.signOut();
+    _set(null);
+  }
+
+  /// The app's level and language. They are saved in the profile, and the
+  /// emails from Firebase (verification, reset) use the same language.
+  void useSettings({required int level, required String lang}) {
+    _level = level;
+    _lang = lang;
+    _auth.setLanguageCode(lang).catchError((Object e) {
+      debugPrint('Firebase language not set: $e');
+    });
+    if (isSignedIn) _saveProfile();
+  }
+
+  // ---------------------------------------------------------------------------
+
+  void _set(User? u) {
+    _current = _toAuthUser(u);
     notifyListeners();
   }
+
+  static AuthUser? _toAuthUser(User? u) {
+    if (u == null) return null;
+    final email = u.email ?? '';
+    final name = u.displayName?.trim() ?? '';
+    return AuthUser(
+      name: name.isNotEmpty ? name : email.split('@').first,
+      email: email,
+      createdAt: u.metadata.creationTime ?? DateTime.now(),
+      emailVerified: u.emailVerified,
+    );
+  }
+
+  /// Writes users/{uid} in Firestore (only the owner can read or write it,
+  /// see firestore.rules). Not awaited: without internet Firestore keeps the
+  /// change and sends it later, and the app should not wait for that.
+  void _saveProfile() {
+    final u = _auth.currentUser;
+    final me = _current;
+    if (u == null || me == null) return;
+    const levels = ['beginner', 'intermediate', 'advanced'];
+    _db.collection('users').doc(u.uid).set({
+      'name': me.name,
+      'email': me.email,
+      'emailVerified': me.emailVerified,
+      'level': levels[_level.clamp(0, levels.length - 1)],
+      'lang': _lang,
+      'createdAt': Timestamp.fromDate(me.createdAt),
+      'updatedAt': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true)).catchError((Object e) {
+      debugPrint('Profile not saved: $e');
+    });
+  }
+
+  /// Runs a Firebase call and turns its errors into [AuthException]s.
+  Future<T> _run<T>(Future<T> Function() call) async {
+    try {
+      return await call();
+    } on FirebaseAuthException catch (e) {
+      debugPrint('Firebase auth error: ${e.code}');
+      throw AuthException(_errorKey(e.code));
+    }
+  }
+
+  static String _errorKey(String code) => switch (code) {
+        'email-already-in-use' => 'err_exists',
+        'invalid-credential' ||
+        'wrong-password' ||
+        'user-not-found' ||
+        'user-disabled' ||
+        'INVALID_LOGIN_CREDENTIALS' =>
+          'err_wrong',
+        'invalid-email' => 'enter_valid_email',
+        'weak-password' => 'pass_short',
+        'network-request-failed' => 'err_network',
+        'too-many-requests' => 'err_too_many',
+        _ => 'err_generic',
+      };
 }

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../cubits/settings_cubit.dart';
 import '../l10n.dart';
-import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'crochet_guide_screen.dart';
@@ -30,13 +30,13 @@ class HeaderButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = context.watch<AppState>();
+    final settings = context.read<SettingsCubit>();
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         CircleIconButton(
           icon: context.isDark ? Icons.light_mode : Icons.dark_mode_outlined,
-          onTap: () => s.setDark(!s.isDark),
+          onTap: () => settings.setDark(!settings.state.isDark),
         ),
         const SizedBox(width: 8),
         CircleIconButton(

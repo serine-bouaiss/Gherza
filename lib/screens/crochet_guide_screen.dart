@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../data/sample_data.dart';
 import '../l10n.dart';
-import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets.dart';
 
@@ -24,7 +22,7 @@ class CrochetGuideScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isAr = context.watch<AppState>().isArabic;
+    final isAr = context.isAr;
     return DefaultTabController(
       length: 4,
       child: Scaffold(

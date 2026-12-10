@@ -1,35 +1,34 @@
+import 'package:flutter/painting.dart' show Color;
 import 'package:sqflite/sqflite.dart';
 
-import '../../models.dart';
+import '../../screens/stash/stash_models.dart';
 import 'gherza_database.dart';
 
-/// Reads and writes the `yarns` table.
+/// Reads and writes the `yarns` table (the Stash page's yarns).
 class YarnDao {
   YarnDao([GherzaDatabase? database])
-      : _database = database ?? GherzaDatabase.instance;
+    : _database = database ?? GherzaDatabase.instance;
   final GherzaDatabase _database;
 
   static const _table = 'yarns';
 
-  /// All yarns, most recently added first (same order AppState uses).
-  Future<List<Yarn>> getYarns() async {
+  /// All yarns, most recently added first (same order as the Stash page).
+  Future<List<YarnItem>> getYarns() async {
     final db = await _database.database;
-    final rows = await db.query(_table, orderBy: 'rowid DESC');
+    final rows = await db.query(_table, orderBy: 'added_at DESC');
     return rows.map(_fromMap).toList();
   }
 
   /// Insert a new yarn or update it if the id already exists.
-  /// (Update-then-insert keeps an edited yarn in its place in the list.)
-  Future<void> saveYarn(Yarn yarn) async {
+  /// Saving a deleted yarn again (Undo) brings it back at its old place,
+  /// because the list is ordered by `added_at`.
+  Future<void> saveYarn(YarnItem yarn) async {
     final db = await _database.database;
-    await db.transaction((txn) async {
-      final updated =
-          await txn.update(_table, _toMap(yarn), where: 'id = ?', whereArgs: [yarn.id]);
-      if (updated == 0) {
-        await txn.insert(_table, _toMap(yarn),
-            conflictAlgorithm: ConflictAlgorithm.replace);
-      }
-    });
+    await db.insert(
+      _table,
+      _toMap(yarn),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 
   Future<void> deleteYarn(String id) async {
@@ -37,19 +36,25 @@ class YarnDao {
     await db.delete(_table, where: 'id = ?', whereArgs: [id]);
   }
 
-  Map<String, Object?> _toMap(Yarn y) => {
-        'id': y.id,
-        'name': y.name,
-        'color_key': y.colorKey,
-        'weight': y.weight,
-        'grams': y.grams,
-      };
+  Map<String, Object?> _toMap(YarnItem y) => {
+    'id': y.id,
+    'name': y.name,
+    'color_name': y.colorName,
+    'color': y.color.toARGB32(),
+    'weight': y.weight,
+    'quantity': y.quantity,
+    'unit': y.unit,
+    'added_at': y.addedAt.microsecondsSinceEpoch,
+  };
 
-  Yarn _fromMap(Map<String, Object?> m) => Yarn(
-        id: m['id'] as String,
-        name: m['name'] as String,
-        colorKey: m['color_key'] as String,
-        weight: m['weight'] as int,
-        grams: m['grams'] as int,
-      );
+  YarnItem _fromMap(Map<String, Object?> m) => YarnItem(
+    id: m['id'] as String,
+    name: m['name'] as String,
+    colorName: m['color_name'] as String,
+    color: Color(m['color'] as int),
+    weight: m['weight'] as String,
+    quantity: (m['quantity'] as num).toDouble(),
+    unit: m['unit'] as String,
+    addedAt: DateTime.fromMicrosecondsSinceEpoch(m['added_at'] as int),
+  );
 }

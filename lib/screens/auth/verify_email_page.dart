@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../core/gherza_widgets.dart';
+import '../../cubits/auth_cubit.dart';
 import '../../l10n.dart';
 import 'auth_service.dart';
 
@@ -19,32 +21,44 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
 
   Future<void> _check() async {
     setState(() => _checking = true);
-    final ok = await AuthService.instance.refreshVerification();
+    String message = 'verify_not_yet';
+    bool ok = false;
+    try {
+      ok = await context.read<AuthCubit>().refreshVerification();
+    } on AuthException catch (e) {
+      message = e.message;
+    }
     if (!mounted) return;
     setState(() => _checking = false);
     if (ok) {
       Navigator.of(context).pop(true);
     } else {
-      showGherzaSnack(context, context.tr('verify_not_yet'));
+      showGherzaSnack(context, context.tr(message));
     }
   }
 
   Future<void> _resend() async {
     setState(() => _sending = true);
-    await AuthService.instance.sendVerificationEmail();
+    String message = 'verify_sent';
+    try {
+      await context.read<AuthCubit>().sendVerificationEmail();
+    } on AuthException catch (e) {
+      message = e.message;
+    }
     if (!mounted) return;
     setState(() => _sending = false);
-    showGherzaSnack(context, context.tr('verify_sent'));
+    showGherzaSnack(context, context.tr(message));
   }
 
   Future<void> _useOther() async {
-    await AuthService.instance.signOut();
+    await context.read<AuthCubit>().signOut();
     if (mounted) Navigator.of(context).pop(false);
   }
 
   @override
   Widget build(BuildContext context) {
-    final email = AuthService.instance.pendingUser?.email ?? '';
+    final email =
+        context.select((AuthCubit c) => c.state.pendingUser?.email) ?? '';
     return Scaffold(
       backgroundColor: GherzaColors.cream,
       body: SafeArea(

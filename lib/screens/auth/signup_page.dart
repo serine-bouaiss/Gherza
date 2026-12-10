@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../core/gherza_widgets.dart';
+import '../../cubits/auth_cubit.dart';
 import '../../l10n.dart';
 import 'auth_service.dart';
 import 'verify_email_page.dart';
@@ -37,7 +39,7 @@ class _SignUpPageState extends State<SignUpPage> {
       _error = null;
     });
     try {
-      await AuthService.instance.signUp(
+      await context.read<AuthCubit>().signUp(
           name: _name.text, email: _email.text, password: _password.text);
       if (!mounted) return;
       // New accounts must verify their email before they count as signed in.

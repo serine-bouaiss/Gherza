@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../state/app_state.dart';
+import '../cubits/settings_cubit.dart';
 import '../theme.dart';
 import 'auth/welcome_page.dart';
 import 'main_shell.dart';
@@ -40,7 +40,7 @@ class _AppStartState extends State<AppStart> {
 
   @override
   Widget build(BuildContext context) {
-    final onboarded = context.select<AppState, bool>((s) => s.onboarded);
+    final onboarded = context.select((SettingsCubit c) => c.state.onboarded);
     final Widget page = _splash
         ? const SplashScreen()
         : (onboarded ? const MainShell() : const WelcomePage());

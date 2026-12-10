@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../cubits/pins_cubit.dart';
+import '../cubits/settings_cubit.dart';
+import '../cubits/stash_cubit.dart';
+import '../data/for_you.dart';
 import '../data/sample_data.dart';
 import '../l10n.dart';
 import '../models.dart';
-import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import '/screens/page_parts.dart';
@@ -52,12 +55,15 @@ class _ExploreScreenState extends State<ExploreScreen> {
   String _query = '';
   Filters _filters = Filters();
 
-  List<CrochetPattern> _filtered(AppState s, Filters f) {
+  List<CrochetPattern> _filtered(Filters f) {
+    final pins = context.read<PinsCubit>().state;
+    final level = context.read<SettingsCubit>().state.level;
+    final stashWeights = context.read<StashCubit>().state.weights;
     final List<CrochetPattern> base = _tab == 0
-        ? s.forYou()
+        ? forYouPatterns(pins: pins, level: level)
         : (_tab == 1
               ? [...samplePatterns]
-              : samplePatterns.where((p) => s.isPinned(p.id)).toList());
+              : samplePatterns.where((p) => pins.contains(p.id)).toList());
     final q = _query.trim().toLowerCase();
     return base.where((p) {
       if (q.isNotEmpty &&
@@ -68,13 +74,12 @@ class _ExploreScreenState extends State<ExploreScreen> {
       if (f.category != null && p.category != f.category) return false;
       if (f.weight != null && p.yarnWeight != f.weight) return false;
       if (f.time != null && p.timeBucket != f.time) return false;
-      if (f.stashOnly && !s.stashWeights.contains(p.yarnWeight)) return false;
+      if (f.stashOnly && !stashWeights.contains(p.yarnWeight)) return false;
       return true;
     }).toList();
   }
 
   Future<void> _openFilters() async {
-    final s = context.read<AppState>();
     final result = await showModalBottomSheet<Filters>(
       context: context,
       isScrollControlled: true,
@@ -84,15 +89,15 @@ class _ExploreScreenState extends State<ExploreScreen> {
       ),
       builder: (_) => FilterSheet(
         initial: _filters,
-        countFor: (f) => _filtered(s, f).length,
+        countFor: (f) => _filtered(f).length,
       ),
     );
     if (!mounted) return;
     if (result != null) setState(() => _filters = result);
   }
 
-  Widget _buildBody(AppState s) {
-    final results = _filtered(s, _filters);
+  Widget _buildBody() {
+    final results = _filtered(_filters);
     final outline = OutlineInputBorder(
       borderRadius: BorderRadius.circular(30),
       borderSide: BorderSide(color: context.border),
@@ -184,9 +189,12 @@ class _ExploreScreenState extends State<ExploreScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final s = context.watch<AppState>();
+    // Rebuild when pins, skill level or stash change (they change the list).
+    context.watch<PinsCubit>();
+    context.select((SettingsCubit c) => c.state.level);
+    context.watch<StashCubit>();
     // The bottom bar now lives in MainShell, so Explore only shows its content.
-    return _buildBody(s);
+    return _buildBody();
   }
 }
 

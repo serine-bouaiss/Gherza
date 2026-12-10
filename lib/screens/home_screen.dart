@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../cubits/auth_cubit.dart';
+import '../cubits/nav_cubit.dart';
+import '../cubits/pins_cubit.dart';
+import '../cubits/projects_cubit.dart';
+import '../cubits/settings_cubit.dart';
+import '../data/for_you.dart';
 import '../data/sample_data.dart';
 import '../l10n.dart';
 import '../models.dart';
-import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets.dart';
-import 'auth/auth_service.dart';
 import 'page_parts.dart';
 import 'pattern_detail_screen.dart';
 import 'project_detail_screen.dart';
@@ -15,8 +19,6 @@ import 'project_detail_screen.dart';
 /// Home tab: greeting, the project in progress and a few "For you" patterns.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
-
-  static const _exploreTab = 1; // tab index in MainShell
 
   String _greetingKey() {
     final h = DateTime.now().hour;
@@ -27,13 +29,17 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = context.watch<AppState>();
-    // Name of the signed-in account (Hind's AuthService).
-    final name = (AuthService.instance.user?.name ?? s.userName).trim();
+    // Name of the signed-in account (empty for guests).
+    final name =
+        (context.select((AuthCubit c) => c.state.user?.name) ?? '').trim();
+    final project = context.select((ProjectsCubit c) => c.state.current);
+    final pins = context.watch<PinsCubit>().state;
+    final level = context.select((SettingsCubit c) => c.state.level);
+    void openExplore() => context.read<NavCubit>().select(NavCubit.explore);
+
     final greeting = context.tr(_greetingKey());
-    final project = s.currentProject;
     final pattern = project == null ? null : patternById(project.patternId);
-    final forYou = s.forYou().take(3).toList();
+    final forYou = forYouPatterns(pins: pins, level: level).take(3).toList();
 
     return ListView(
       padding: const EdgeInsets.only(bottom: 24),
@@ -71,7 +77,7 @@ class HomeScreen extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: project == null || pattern == null
-              ? _NoProjectCard(onBrowse: () => s.setTab(_exploreTab))
+              ? _NoProjectCard(onBrowse: openExplore)
               : _CurrentProjectCard(
                   project: project,
                   pattern: pattern,
@@ -103,7 +109,7 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
               TextButton(
-                onPressed: () => s.setTab(_exploreTab),
+                onPressed: openExplore,
                 child: Text(context.tr('see_all')),
               ),
             ],
@@ -128,7 +134,7 @@ class HomeScreen extends StatelessWidget {
         ),
 
         // Hint shown until the user has pinned a few patterns
-        if (s.pins.length < 3) ...[
+        if (pins.length < 3) ...[
           const SizedBox(height: 24),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),

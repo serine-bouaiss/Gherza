@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../cubits/nav_cubit.dart';
+import '../cubits/projects_cubit.dart';
 import '../data/sample_data.dart';
 import '../l10n.dart';
 import '../models.dart';
-import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'page_parts.dart';
@@ -24,8 +25,8 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final s = context.watch<AppState>();
-    final list = (_showCompleted ? s.done : s.inProgress)
+    final projects = context.watch<ProjectsCubit>().state;
+    final list = (_showCompleted ? projects.done : projects.inProgress)
         .where((p) => patternById(p.patternId) != null)
         .toList();
 
@@ -47,7 +48,8 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
           child: list.isEmpty
               ? _EmptyState(
                   completed: _showCompleted,
-                  onBrowse: () => s.setTab(1), // Explore tab
+                  onBrowse: () =>
+                      context.read<NavCubit>().select(NavCubit.explore),
                 )
               : ListView.separated(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),

@@ -1,7 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-
-import 'state/app_state.dart';
 
 /// Every text of the app in English [0] and Arabic [1].
 const Map<String, List<String>> _strings = {
@@ -318,6 +315,18 @@ const Map<String, List<String>> _strings = {
     'Email or password is incorrect.',
     'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
   ],
+  'err_network': [
+    'No internet connection. Check it and try again.',
+    'لا يوجد اتصال بالإنترنت. تحقق منه وحاول مجددًا.',
+  ],
+  'err_too_many': [
+    'Too many tries. Wait a few minutes and try again.',
+    'محاولات كثيرة. انتظر بضع دقائق ثم حاول مجددًا.',
+  ],
+  'err_generic': [
+    'Something went wrong. Please try again.',
+    'حدث خطأ ما. يرجى المحاولة مجددًا.',
+  ],
   'verify_title': ['Verify your email', 'تحقق من بريدك الإلكتروني'],
   'verify_sub': [
     'We sent a verification link to {x}. Open it, then come back and tap the button below.',
@@ -363,8 +372,21 @@ const Map<String, List<String>> _strings = {
   'guest_mode': ['Browsing as a guest', 'تتصفح كضيف'],
 };
 
+/// Holds the current language ('en' or 'ar') for the whole app.
+/// Put once above the pages (main.dart). Every widget that translates a
+/// text with [L10n.tr] rebuilds by itself when the language changes.
+class LangScope extends InheritedWidget {
+  const LangScope({super.key, required this.lang, required super.child});
+
+  final String lang;
+
+  @override
+  bool updateShouldNotify(LangScope oldWidget) => oldWidget.lang != lang;
+}
+
 extension L10n on BuildContext {
-  bool get isAr => Provider.of<AppState>(this, listen: false).isArabic;
+  bool get isAr =>
+      dependOnInheritedWidgetOfExactType<LangScope>()?.lang == 'ar';
 
   /// Translate a key into the current language.
   String tr(String key) => (_strings[key] ?? [key, key])[isAr ? 1 : 0];

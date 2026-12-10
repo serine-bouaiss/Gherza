@@ -1,19 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../core/gherza_widgets.dart';
+import '../../cubits/stash_cubit.dart';
 import '../../l10n.dart';
-import '../../state/app_state.dart';
 import '../auth/login_page.dart';
 import 'add_yarn_page.dart';
 import 'stash_models.dart';
-import 'stash_store.dart';
 import '../../widgets.dart' show PageHeader;
 import '../page_parts.dart' show HeaderButtons;
 
 
-/// Replaces the "Coming Soon" placeholder on the Stash tab.
-/// Put it as the body of the tab; it brings its own title and + button.
+/// Stash tab: the user's yarns and tools (kept by the StashCubit and
+/// saved in the local database). It brings its own title and + button.
 class StashPage extends StatefulWidget {
   const StashPage({super.key});
 
@@ -22,7 +21,7 @@ class StashPage extends StatefulWidget {
 }
 
 class _StashPageState extends State<StashPage> {
-  final _store = StashStore.instance;
+  StashCubit get _stash => context.read<StashCubit>();
   int _tab = 0; // 0 = Yarn, 1 = Hooks & Tools
 
   Future<void> _addYarn() async {
@@ -47,42 +46,44 @@ class _StashPageState extends State<StashPage> {
       ),
       builder: (_) => const _AddToolSheet(),
     );
-    if (item != null) {
-      _store.addTool(item);
-      if (mounted) showGherzaSnack(context, context.tr('tool_added'));
+    if (item != null && mounted) {
+      _stash.saveTool(item);
+      showGherzaSnack(context, context.tr('tool_added'));
     }
   }
 
-  void _removeYarn(int index, YarnItem item) {
-    _store.removeYarn(item.id);
+  /// Undo saves the same item again; it goes back to its old place
+  /// because the lists are ordered by when items were added.
+  void _removeYarn(YarnItem item) {
+    final stash = _stash;
+    stash.removeYarn(item.id);
     showGherzaSnack(
       context,
       context.tr('x_removed').replaceAll('{x}', item.name),
       action: SnackBarAction(
         label: context.tr('undo'),
         textColor: GherzaColors.blush,
-        onPressed: () => _store.insertYarn(index, item),
+        onPressed: () => stash.saveYarn(item),
       ),
     );
   }
 
-  void _removeTool(int index, ToolItem item) {
-    _store.removeTool(item.id);
+  void _removeTool(ToolItem item) {
+    final stash = _stash;
+    stash.removeTool(item.id);
     showGherzaSnack(
       context,
       context.tr('x_removed').replaceAll('{x}', item.name),
       action: SnackBarAction(
         label: context.tr('undo'),
         textColor: GherzaColors.blush,
-        onPressed: () => _store.insertTool(index, item),
+        onPressed: () => stash.saveTool(item),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    // Rebuild when the language changes.
-    context.select<AppState, String>((s) => s.lang);
     return Scaffold(
       backgroundColor: GherzaColors.cream,
       floatingActionButton: FloatingActionButton(
@@ -114,10 +115,10 @@ class _StashPageState extends State<StashPage> {
               ),
               const SizedBox(height: 16),
               Expanded(
-                child: ListenableBuilder(
-                  listenable: _store,
-                  builder: (context, _) =>
-                      _tab == 0 ? _yarnList() : _toolList(),
+                child: BlocBuilder<StashCubit, StashState>(
+                  builder: (context, stash) => _tab == 0
+                      ? _yarnList(stash.yarns)
+                      : _toolList(stash.tools),
                 ),
               ),
             ],
@@ -130,8 +131,7 @@ class _StashPageState extends State<StashPage> {
     );
   }
 
-  Widget _yarnList() {
-    final yarns = _store.yarns;
+  Widget _yarnList(List<YarnItem> yarns) {
     if (yarns.isEmpty) {
       return _EmptyState(
         icon: Icons.inventory_2_outlined,
@@ -147,7 +147,7 @@ class _StashPageState extends State<StashPage> {
         final y = yarns[i];
         return _Swipe(
           itemKey: ValueKey(y.id),
-          onDismissed: () => _removeYarn(i, y),
+          onDismissed: () => _removeYarn(y),
           child: GherzaCard(
             child: Row(
               children: [
@@ -197,8 +197,7 @@ class _StashPageState extends State<StashPage> {
     );
   }
 
-  Widget _toolList() {
-    final tools = _store.tools;
+  Widget _toolList(List<ToolItem> tools) {
     if (tools.isEmpty) {
       return _EmptyState(
         icon: Icons.handyman_outlined,
@@ -214,7 +213,7 @@ class _StashPageState extends State<StashPage> {
         final t = tools[i];
         return _Swipe(
           itemKey: ValueKey(t.id),
-          onDismissed: () => _removeTool(i, t),
+          onDismissed: () => _removeTool(t),
           child: GherzaCard(
             child: Row(
               children: [
@@ -391,8 +390,10 @@ class _AddToolSheetState extends State<_AddToolSheet> {
 
   void _save() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
+    final now = DateTime.now();
     Navigator.of(context).pop(ToolItem(
-      id: DateTime.now().microsecondsSinceEpoch.toString(),
+      id: now.microsecondsSinceEpoch.toString(),
+      addedAt: now,
       name: _name.text.trim(),
       detail: _detail.text.trim(),
       quantity: _qty,
