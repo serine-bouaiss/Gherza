@@ -1,0 +1,31 @@
+rules_version = '2';
+
+// Security rules for Gherza's Firestore database.
+// Deploy with: firebase deploy --only firestore:rules
+//
+// Data layout:
+//   users/{uid}                 the user's profile (name, email, level, ...)
+//   users/{uid}/projects/{id}   their crochet projects
+//   users/{uid}/pins/{id}       the patterns they pinned
+//   users/{uid}/...             anything else that belongs to one user
+//
+// Rule: a signed-in user can read and write only their own data.
+// Everything else is closed (Firestore denies anything not allowed here).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // The profile document itself.
+    match /users/{uid} {
+      allow read, write: if isOwner(uid);
+
+      // Every collection under the profile (projects, pins, ...).
+      match /{document=**} {
+        allow read, write: if isOwner(uid);
+      }
+    }
+  }
+}
