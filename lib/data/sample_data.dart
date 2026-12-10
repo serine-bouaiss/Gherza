@@ -318,24 +318,39 @@ const List<HookSize> hookSizeTable = [
 class Tutorial {
   final LText title;
   final String image;
-  const Tutorial(this.title, this.image);
+  final String url; // opens in YouTube (or the browser)
+  final String source; // channel credit shown on the card
+  final String duration; // typed by hand ('' = not shown)
+  const Tutorial(this.title, this.image, this.url, this.source, this.duration);
+
+  /// Cover = the video's own YouTube thumbnail (needs internet).
+  /// [image] is the offline fallback.
+  String get thumbnail =>
+      'https://i.ytimg.com/vi/${Uri.parse(url).queryParameters['v'] ?? ''}/hqdefault.jpg';
 }
 
+// Videos by Oombawka Design Crochet (free beginner series). The app only
+// links to them, it does not copy or embed them.
 const List<Tutorial> tutorialTable = [
   Tutorial(
-    LText('How to make a slip knot', 'كيف تصنع عقدة البداية'),
+    LText('Slip knot & starting chain', 'عقدة البداية وسلسلة البداية'),
     'assets/images/tut_slipknot.jpg',
-  ),
-  Tutorial(
-    LText('Chain stitch (ch)', 'غرزة السلسلة (ch)'),
-    'assets/images/tut_chain.jpg',
+    'https://www.youtube.com/watch?v=KTC7nweVPzQ',
+    'Oombawka Design Crochet',
+    '3:12',
   ),
   Tutorial(
     LText('Double crochet (dc)', 'الغرزة المزدوجة (dc)'),
     'assets/images/tut_dc.jpg',
+    'https://www.youtube.com/watch?v=ap4vJWSIYzU',
+    'Oombawka Design Crochet',
+    '', // TODO: type the length shown on YouTube, e.g. '5:40'
   ),
   Tutorial(
     LText('Magic ring', 'الحلقة السحرية'),
     'assets/images/tut_magicring.jpg',
+    'https://www.youtube.com/watch?v=rzusD6zLML4',
+    'Oombawka Design Crochet',
+    '6:25',
   ),
 ];

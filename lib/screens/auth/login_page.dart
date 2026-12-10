@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../core/gherza_widgets.dart';
+import '../../l10n.dart';
 import 'auth_service.dart';
 import 'reset_password_page.dart';
 import 'signup_page.dart';
+import 'verify_email_page.dart';
 
 /// For actions that need an account (pin, start a project, add to stash):
 /// returns true right away if signed in, otherwise opens Log in and
@@ -49,10 +51,16 @@ class _LoginPageState extends State<LoginPage> {
       await AuthService.instance
           .signIn(email: _email.text, password: _password.text);
       if (!mounted) return;
+      // Email not verified yet: ask for it first.
+      if (AuthService.instance.pendingUser != null) {
+        final ok = await Navigator.of(context).push<bool>(
+            MaterialPageRoute(builder: (_) => const VerifyEmailPage()));
+        if (ok != true || !mounted) return;
+      }
       // Back to the page that asked for an account (true = signed in).
       Navigator.of(context).pop(true);
     } on AuthException catch (e) {
-      if (mounted) setState(() => _error = e.message);
+      if (mounted) setState(() => _error = context.tr(e.message));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -82,39 +90,39 @@ class _LoginPageState extends State<LoginPage> {
                     children: [
                       const GherzaBackButton(),
                       const SizedBox(height: 8),
-                      const Text('Welcome back',
+                      Text(context.tr('welcome_back'),
                           style: TextStyle(
                               fontSize: 26,
                               fontWeight: FontWeight.w600,
                               color: GherzaColors.ink)),
                       const SizedBox(height: 8),
-                      const Text('Log in to sync your projects and stash.',
+                      Text(context.tr('login_sub'),
                           style: TextStyle(
                               fontSize: 16, color: GherzaColors.inkSoft)),
                       const SizedBox(height: 20),
                       GherzaField(
-                        label: 'Email',
+                        label: context.tr('email'),
                         controller: _email,
                         keyboardType: TextInputType.emailAddress,
                         textInputAction: TextInputAction.next,
                         autofillHints: const [AutofillHints.email],
                         validator: (v) => isValidEmail(v ?? '')
                             ? null
-                            : 'Enter a valid email',
+                            : context.tr('enter_valid_email'),
                       ),
                       const SizedBox(height: 16),
                       GherzaField(
-                        label: 'Password',
+                        label: context.tr('password'),
                         controller: _password,
                         obscure: _hide,
                         textInputAction: TextInputAction.done,
                         onSubmitted: (_) => _submit(),
                         autofillHints: const [AutofillHints.password],
                         validator: (v) => (v == null || v.isEmpty)
-                            ? 'Enter your password'
+                            ? context.tr('enter_password')
                             : null,
                         suffix: IconButton(
-                          tooltip: _hide ? 'Show password' : 'Hide password',
+                          tooltip: context.tr(_hide ? 'show_password' : 'hide_password'),
                           icon: Icon(
                               _hide
                                   ? Icons.visibility_outlined
@@ -138,7 +146,7 @@ class _LoginPageState extends State<LoginPage> {
                           onPressed: () => Navigator.of(context).push(
                               MaterialPageRoute(
                                   builder: (_) => const ResetPasswordPage())),
-                          child: const Text('Forgot password?'),
+                          child: Text(context.tr('forgot_password')),
                         ),
                       ),
                     ],
@@ -146,14 +154,16 @@ class _LoginPageState extends State<LoginPage> {
                 ),
               ),
               GherzaButton(
-                  label: 'Log in', onPressed: _submit, loading: _loading),
+                  label: context.tr('log_in'),
+                  onPressed: _submit,
+                  loading: _loading),
               const SizedBox(height: 4),
               TextButton(
                 style: TextButton.styleFrom(
                     foregroundColor: GherzaColors.primary,
                     minimumSize: const Size(44, 44)),
                 onPressed: _openSignUp,
-                child: const Text('New to Gherza? Create an account'),
+                child: Text(context.tr('new_to_gherza')),
               ),
             ],
           ),

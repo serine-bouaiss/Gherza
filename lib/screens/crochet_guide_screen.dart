@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../data/sample_data.dart';
 import '../l10n.dart';
@@ -7,9 +8,19 @@ import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets.dart';
 
-/// Offline guide: static data, no internet needed.
+/// Guide: stitches, yarn weights and hook sizes work offline.
+/// Tutorials open a YouTube video (external service, needs internet).
 class CrochetGuideScreen extends StatelessWidget {
   const CrochetGuideScreen({super.key});
+
+  Future<void> _openVideo(BuildContext context, String url) async {
+    final ok = await launchUrl(Uri.parse(url),
+        mode: LaunchMode.externalApplication);
+    if (!ok && context.mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(context.tr('yt_failed'))));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -57,15 +68,35 @@ class CrochetGuideScreen extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: AppCard(
+              onTap: () => _openVideo(context, t.url),
               child: Row(
                 children: [
                   ClipRRect(
                     borderRadius: BorderRadius.circular(12),
-                    child: Image.asset(
-                      t.image,
-                      width: 72,
+                    child: SizedBox(
+                      width: 112,
                       height: 72,
-                      fit: BoxFit.cover,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          // Video cover from YouTube; the local picture is
+                          // shown while loading and when there is no internet.
+                          Image.network(
+                            t.thumbnail,
+                            fit: BoxFit.cover,
+                            loadingBuilder: (c, child, progress) =>
+                                progress == null
+                                    ? child
+                                    : Image.asset(t.image, fit: BoxFit.cover),
+                            errorBuilder: (c, e, s) =>
+                                Image.asset(t.image, fit: BoxFit.cover),
+                          ),
+                          const Center(
+                            child: Icon(Icons.play_circle_fill,
+                                size: 30, color: Colors.white70),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -81,8 +112,15 @@ class CrochetGuideScreen extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          context.tr('coming_soon'),
+                          t.source,
                           style: TextStyle(color: context.muted, fontSize: 12),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          t.duration.isEmpty
+                              ? context.tr('watch_yt')
+                              : '${context.tr('watch_yt')} · ${t.duration}',
+                          style: TextStyle(color: context.accent, fontSize: 12),
                         ),
                       ],
                     ),

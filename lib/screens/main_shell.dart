@@ -20,11 +20,8 @@ class MainShell extends StatelessWidget {
       const HomeScreen(), // Serine
       const ExploreScreen(), // Malak
       const ProjectsScreen(), // Serine
-      // Hind. Own messenger so Stash's messages ("Yarn saved", Undo) show
-      // above its + button instead of covering it.
       const ScaffoldMessenger(child: StashPage()),
       ProfilePage(
-        // Hind
         pinned: s.pins.length,
         projects: s.projects.length,
         completed: s.done.length,

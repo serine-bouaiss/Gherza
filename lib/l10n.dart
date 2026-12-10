@@ -267,6 +267,100 @@ const Map<String, List<String>> _strings = {
     'بريد إلكتروني فقط، بدون كلمة مرور',
   ],
   'device_only': ['This device only', 'على هذا الجهاز فقط'],
+  // Guide videos
+  'watch_yt': ['Watch on YouTube', 'شاهد على يوتيوب'],
+  'yt_failed': ["Couldn't open the video.", 'تعذّر فتح الفيديو.'],
+  // Auth pages
+  'welcome_back': ['Welcome back', 'مرحبًا بعودتك'],
+  'login_sub': [
+    'Log in to sync your projects and stash.',
+    'سجّل الدخول لمزامنة مشاريعك ومخزونك.',
+  ],
+  'email': ['Email', 'البريد الإلكتروني'],
+  'password': ['Password', 'كلمة المرور'],
+  'show_password': ['Show password', 'إظهار كلمة المرور'],
+  'hide_password': ['Hide password', 'إخفاء كلمة المرور'],
+  'forgot_password': ['Forgot password?', 'نسيت كلمة المرور؟'],
+  'new_to_gherza': [
+    'New to Gherza? Create an account',
+    'جديد في Gherza؟ أنشئ حسابًا',
+  ],
+  'enter_valid_email': ['Enter a valid email', 'أدخل بريدًا إلكترونيًا صحيحًا'],
+  'enter_password': ['Enter your password', 'أدخل كلمة المرور'],
+  'signup_title': ['Create your account', 'أنشئ حسابك'],
+  'signup_sub': [
+    'Save your projects and restore them on any phone.',
+    'احفظ مشاريعك واستعدها على أي هاتف.',
+  ],
+  'enter_your_name': ['Enter your name', 'أدخل اسمك'],
+  'pass_hint': ['At least 8 characters', '8 أحرف على الأقل'],
+  'pass_short': ['Use at least 8 characters', 'استخدم 8 أحرف على الأقل'],
+  'accept_terms': [
+    'By continuing you accept the Terms and the Privacy Policy.',
+    'بالمتابعة فإنك توافق على الشروط وسياسة الخصوصية.',
+  ],
+  'reset_title': ['Reset password', 'إعادة تعيين كلمة المرور'],
+  'reset_sub': [
+    'Enter your email and we will send you a link to choose a new password.',
+    'أدخل بريدك الإلكتروني وسنرسل لك رابطًا لاختيار كلمة مرور جديدة.',
+  ],
+  'send_reset': ['Send reset link', 'إرسال رابط إعادة التعيين'],
+  'reset_sent': [
+    'If an account exists for this email, a reset link is on its way.',
+    'إذا كان هناك حساب بهذا البريد، فقد أُرسل إليه رابط إعادة التعيين.',
+  ],
+  'back_to_login': ['Back to log in', 'العودة لتسجيل الدخول'],
+  'err_exists': [
+    'An account with this email already exists.',
+    'يوجد حساب بهذا البريد الإلكتروني بالفعل.',
+  ],
+  'err_wrong': [
+    'Email or password is incorrect.',
+    'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
+  ],
+  'verify_title': ['Verify your email', 'تحقق من بريدك الإلكتروني'],
+  'verify_sub': [
+    'We sent a verification link to {x}. Open it, then come back and tap the button below.',
+    'أرسلنا رابط التحقق إلى {x}. افتحه ثم عُد واضغط الزر أدناه.',
+  ],
+  'verify_done': ["I've verified my email", 'لقد تحققت من بريدي'],
+  'verify_resend': ['Resend email', 'إعادة إرسال الرسالة'],
+  'verify_sent': ['Verification email sent.', 'تم إرسال رسالة التحقق.'],
+  'verify_not_yet': [
+    'Your email is not verified yet.',
+    'لم يتم التحقق من بريدك بعد.',
+  ],
+  'verify_other': ['Use a different email', 'استخدم بريدًا آخر'],
+  // Profile (guest + logged in)
+  'guest_title': [
+    'Your crochet journey starts here!',
+    'رحلتك مع الكروشيه تبدأ هنا!',
+  ],
+  'guest_sub': [
+    'Log in or create an account to save your favorite patterns and keep track of your projects.',
+    'سجّل الدخول أو أنشئ حسابًا لحفظ أنماطك المفضلة ومتابعة مشاريعك.',
+  ],
+  'login_signup': ['Log in / Sign up', 'تسجيل الدخول / إنشاء حساب'],
+  'member_since': ['Member since {d}', 'عضو منذ {d}'],
+  'time_crocheted': ['Time crocheted', 'وقت الكروشيه'],
+  // Settings page
+  'preferences': ['Preferences', 'التفضيلات'],
+  'appearance': ['Appearance', 'المظهر'],
+  'light_mode': ['Light mode', 'الوضع الفاتح'],
+  'language_sub': ['App language', 'لغة التطبيق'],
+  'units_sub': ['Yarn measurements', 'وحدات قياس الخيط'],
+  'notifications': ['Notifications', 'الإشعارات'],
+  'row_reminders': ['Row reminders', 'تذكيرات الصفوف'],
+  'new_patterns': ['New patterns', 'أنماط جديدة'],
+  'notif_note': [
+    'Your choice is saved. Reminders arrive in a later release.',
+    'تم حفظ اختيارك. ستصل التذكيرات في إصدار لاحق.',
+  ],
+  'edit_profile': ['Edit profile', 'تعديل الملف الشخصي'],
+  'backup_sync': ['Backup & sync', 'النسخ الاحتياطي والمزامنة'],
+  'privacy_data': ['Privacy & data', 'الخصوصية والبيانات'],
+  'signed_in': ['Signed in', 'تم تسجيل الدخول'],
+  'guest_mode': ['Browsing as a guest', 'تتصفح كضيف'],
 };
 
 extension L10n on BuildContext {
@@ -287,3 +381,16 @@ String fmtDuration(BuildContext c, int sec) {
   if (c.isAr) return h > 0 ? '$h س $m د' : '$m د';
   return h > 0 ? '${h}h ${m}m' : '${m}m';
 }
+
+const _monthsEn = [
+  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+];
+const _monthsAr = [
+  'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+  'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
+];
+
+/// "Dec 2026" / "ديسمبر 2026".
+String fmtMonthYear(BuildContext c, DateTime d) =>
+    '${(c.isAr ? _monthsAr : _monthsEn)[d.month - 1]} ${d.year}';

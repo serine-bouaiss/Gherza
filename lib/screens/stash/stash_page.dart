@@ -8,6 +8,9 @@ import '../auth/login_page.dart';
 import 'add_yarn_page.dart';
 import 'stash_models.dart';
 import 'stash_store.dart';
+import '../../widgets.dart' show PageHeader;
+import '../page_parts.dart' show HeaderButtons;
+
 
 /// Replaces the "Coming Soon" placeholder on the Stash tab.
 /// Put it as the body of the tab; it brings its own title and + button.
@@ -91,17 +94,19 @@ class _StashPageState extends State<StashPage> {
         child: const Icon(Icons.add, size: 28),
       ),
       body: SafeArea(
+  child: Column(
+    children: [
+      PageHeader(
+        title: context.tr('stash'),
+        actions: const [HeaderButtons()],
+      ),
+      Expanded(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(context.tr('stash'),
-                  style: const TextStyle(
-                      fontSize: 26,
-                      fontWeight: FontWeight.w600,
-                      color: GherzaColors.ink)),
-              const SizedBox(height: 16),
+              // the old title Text and its SizedBox are DELETED
               _Segmented(
                 index: _tab,
                 labels: [context.tr('yarn_tab'), context.tr('tools_tab')],
@@ -119,6 +124,9 @@ class _StashPageState extends State<StashPage> {
           ),
         ),
       ),
+    ],
+  ),
+),
     );
   }
 

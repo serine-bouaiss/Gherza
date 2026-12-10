@@ -7,7 +7,7 @@ import '../models.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets.dart';
-import 'crochet_guide_screen.dart'; // Import for the ruler icon
+import '/screens/page_parts.dart';
 
 class Filters {
   int? level;
@@ -100,38 +100,10 @@ class _ExploreScreenState extends State<ExploreScreen> {
 
     return Column(
       children: [
-        // Custom Header matching your screenshot
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  context.tr('explore'),
-                  style: TextStyle(
-                    fontSize: 30,
-                    fontWeight: FontWeight.w700,
-                    color: context.accent,
-                  ),
-                ),
-              ),
-              CircleIconButton(
-                icon: context.isDark
-                    ? Icons.light_mode
-                    : Icons.dark_mode_outlined,
-                onTap: () => s.setDark(!s.isDark),
-              ),
-              const SizedBox(width: 8),
-              CircleIconButton(
-                icon: Icons.menu_book_outlined, // Crochet Guide icon
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const CrochetGuideScreen()),
-                ),
-              ),
-            ],
-          ),
-        ),
+        PageHeader(
+  title: context.tr('explore'),
+  actions: const [HeaderButtons()],
+),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Align(
