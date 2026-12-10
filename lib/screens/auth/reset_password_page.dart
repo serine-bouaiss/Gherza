@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/gherza_widgets.dart';
+import '../../l10n.dart';
 import 'auth_service.dart';
 
 class ResetPasswordPage extends StatefulWidget {
@@ -51,26 +52,25 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                     children: [
                       const GherzaBackButton(),
                       const SizedBox(height: 8),
-                      const Text('Reset password',
+                      Text(context.tr('reset_title'),
                           style: TextStyle(
                               fontSize: 26,
                               fontWeight: FontWeight.w600,
                               color: GherzaColors.ink)),
                       const SizedBox(height: 8),
-                      const Text(
-                          'Enter your email and we will send you a link to choose a new password.',
+                      Text(context.tr('reset_sub'),
                           style: TextStyle(
                               fontSize: 16, color: GherzaColors.inkSoft)),
                       const SizedBox(height: 20),
                       GherzaField(
-                        label: 'Email',
+                        label: context.tr('email'),
                         controller: _email,
                         keyboardType: TextInputType.emailAddress,
                         textInputAction: TextInputAction.done,
                         onSubmitted: (_) => _send(),
                         validator: (v) => isValidEmail(v ?? '')
                             ? null
-                            : 'Enter a valid email',
+                            : context.tr('enter_valid_email'),
                       ),
                       if (_sent) ...[
                         const SizedBox(height: 16),
@@ -80,15 +80,15 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                             color: GherzaColors.blush,
                             borderRadius: BorderRadius.circular(16),
                           ),
-                          child: const Row(
+                          child: Row(
                             children: [
-                              Icon(Icons.check_circle,
+                              const Icon(Icons.check_circle,
                                   color: GherzaColors.primary),
-                              SizedBox(width: 12),
+                              const SizedBox(width: 12),
                               Expanded(
                                 child: Text(
-                                  'If an account exists for this email, a reset link is on its way.',
-                                  style: TextStyle(
+                                  context.tr('reset_sent'),
+                                  style: const TextStyle(
                                       fontSize: 14, color: GherzaColors.ink),
                                 ),
                               ),
@@ -101,7 +101,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                 ),
               ),
               GherzaButton(
-                label: _sent ? 'Back to log in' : 'Send reset link',
+                label: context.tr(_sent ? 'back_to_login' : 'send_reset'),
                 loading: _loading,
                 onPressed:
                     _sent ? () => Navigator.of(context).pop() : _send,

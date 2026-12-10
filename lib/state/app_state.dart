@@ -21,6 +21,8 @@ class AppState extends ChangeNotifier {
   int tab = 0; // selected bottom tab
   bool onboarded = false;
   int userLevel = 0; // 0 beginner, 1 intermediate, 2 advanced
+  bool rowReminders = true; // Settings > Notifications
+  bool newPatterns = false;
 
   final Set<String> pins = {};
   final List<Project> projects = [];
@@ -44,6 +46,8 @@ class AppState extends ChangeNotifier {
     userName = _prefs.getString('name') ?? '';
     onboarded = _prefs.getBool('onboarded') ?? false;
     userLevel = _prefs.getInt('level') ?? 0;
+    rowReminders = _prefs.getBool('row_reminders') ?? true;
+    newPatterns = _prefs.getBool('new_patterns') ?? false;
     pins.addAll(_prefs.getStringList('pins') ?? []);
     tools.addAll(_prefs.getStringList('tools') ?? []);
 
@@ -111,6 +115,18 @@ class AppState extends ChangeNotifier {
   void setLevel(int l) {
     userLevel = l;
     _prefs.setInt('level', l);
+    notifyListeners();
+  }
+
+  void setRowReminders(bool v) {
+    rowReminders = v;
+    _prefs.setBool('row_reminders', v);
+    notifyListeners();
+  }
+
+  void setNewPatterns(bool v) {
+    newPatterns = v;
+    _prefs.setBool('new_patterns', v);
     notifyListeners();
   }
 

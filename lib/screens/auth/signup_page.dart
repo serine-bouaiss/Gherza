@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../core/gherza_widgets.dart';
+import '../../l10n.dart';
 import 'auth_service.dart';
+import 'verify_email_page.dart';
 
 class SignUpPage extends StatefulWidget {
   const SignUpPage({super.key});
@@ -38,10 +40,14 @@ class _SignUpPageState extends State<SignUpPage> {
       await AuthService.instance.signUp(
           name: _name.text, email: _email.text, password: _password.text);
       if (!mounted) return;
+      // New accounts must verify their email before they count as signed in.
+      final ok = await Navigator.of(context).push<bool>(
+          MaterialPageRoute(builder: (_) => const VerifyEmailPage()));
+      if (ok != true || !mounted) return;
       // Back to the page that asked for an account (true = signed in).
       Navigator.of(context).pop(true);
     } on AuthException catch (e) {
-      if (mounted) setState(() => _error = e.message);
+      if (mounted) setState(() => _error = context.tr(e.message));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -63,51 +69,50 @@ class _SignUpPageState extends State<SignUpPage> {
                     children: [
                       const GherzaBackButton(),
                       const SizedBox(height: 8),
-                      const Text('Create your account',
+                      Text(context.tr('signup_title'),
                           style: TextStyle(
                               fontSize: 26,
                               fontWeight: FontWeight.w600,
                               color: GherzaColors.ink)),
                       const SizedBox(height: 8),
-                      const Text(
-                          'Save your projects and restore them on any phone.',
+                      Text(context.tr('signup_sub'),
                           style: TextStyle(
                               fontSize: 16, color: GherzaColors.inkSoft)),
                       const SizedBox(height: 20),
                       GherzaField(
-                        label: 'Name',
+                        label: context.tr('name'),
                         controller: _name,
                         textInputAction: TextInputAction.next,
                         autofillHints: const [AutofillHints.name],
                         validator: (v) => (v == null || v.trim().isEmpty)
-                            ? 'Enter your name'
+                            ? context.tr('enter_your_name')
                             : null,
                       ),
                       const SizedBox(height: 16),
                       GherzaField(
-                        label: 'Email',
+                        label: context.tr('email'),
                         controller: _email,
                         keyboardType: TextInputType.emailAddress,
                         textInputAction: TextInputAction.next,
                         autofillHints: const [AutofillHints.email],
                         validator: (v) => isValidEmail(v ?? '')
                             ? null
-                            : 'Enter a valid email',
+                            : context.tr('enter_valid_email'),
                       ),
                       const SizedBox(height: 16),
                       GherzaField(
-                        label: 'Password',
+                        label: context.tr('password'),
                         controller: _password,
                         obscure: _hide,
-                        hint: 'At least 8 characters',
+                        hint: context.tr('pass_hint'),
                         textInputAction: TextInputAction.done,
                         onSubmitted: (_) => _submit(),
                         autofillHints: const [AutofillHints.newPassword],
                         validator: (v) => (v == null || v.length < 8)
-                            ? 'Use at least 8 characters'
+                            ? context.tr('pass_short')
                             : null,
                         suffix: IconButton(
-                          tooltip: _hide ? 'Show password' : 'Hide password',
+                          tooltip: context.tr(_hide ? 'show_password' : 'hide_password'),
                           icon: Icon(
                               _hide
                                   ? Icons.visibility_outlined
@@ -127,12 +132,12 @@ class _SignUpPageState extends State<SignUpPage> {
                 ),
               ),
               GherzaButton(
-                  label: 'Create account',
+                  label: context.tr('create_account'),
                   onPressed: _submit,
                   loading: _loading),
               const SizedBox(height: 10),
-              const Text(
-                'By continuing you accept the Terms and the Privacy Policy.',
+              Text(
+                context.tr('accept_terms'),
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 12, color: GherzaColors.inkSoft),
               ),
