@@ -7,6 +7,7 @@ import '../../cubits/settings_cubit.dart';
 import '../../l10n.dart';
 import '../auth/auth_service.dart';
 import '../auth/login_page.dart';
+import '../../theme.dart';
 
 /// Opened from the gear icon on Profile.
 /// Guests see the minimal settings (Preferences, Notifications, Privacy).
@@ -24,9 +25,9 @@ class SettingsPage extends StatelessWidget {
     final lang = await showDialog<String>(
       context: context,
       builder: (ctx) => SimpleDialog(
-        backgroundColor: GherzaColors.cream,
+        backgroundColor: context.bg,
         title: Text(ctx.tr('language'),
-            style: const TextStyle(color: GherzaColors.ink)),
+            style: TextStyle(color: context.ink)),
         children: [
           for (final (code, name) in const [
             ('ar', 'العربية'),
@@ -38,11 +39,11 @@ class SettingsPage extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(name,
-                        style: const TextStyle(
-                            fontSize: 16, color: GherzaColors.ink)),
+                        style: TextStyle(
+                            fontSize: 16, color: context.ink)),
                   ),
                   if (current == code)
-                    const Icon(Icons.check, color: GherzaColors.primary),
+                    Icon(Icons.check, color: context.accent),
                 ],
               ),
             ),
@@ -56,7 +57,7 @@ class SettingsPage extends StatelessWidget {
   void _openPrivacy(BuildContext context) {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: GherzaColors.cream,
+      backgroundColor: context.bg,
       builder: (ctx) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -69,8 +70,8 @@ class SettingsPage extends StatelessWidget {
                       ? Icons.description_outlined
                       : Icons.shield_outlined,
                   title: ctx.tr(key),
-                  trailing: const Icon(Icons.chevron_right,
-                      color: GherzaColors.inkSoft),
+                  trailing: Icon(Icons.chevron_right,
+                      color: context.muted),
                   onTap: () {
                     Navigator.of(ctx).pop();
                     _soon(context, key);
@@ -87,24 +88,24 @@ class SettingsPage extends StatelessWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: GherzaColors.cream,
+        backgroundColor: context.bg,
         // Text colors set so they stay readable in dark mode too.
-        titleTextStyle: const TextStyle(
-            fontSize: 22, fontWeight: FontWeight.w600, color: GherzaColors.ink),
+        titleTextStyle: TextStyle(
+            fontSize: 22, fontWeight: FontWeight.w600, color: context.ink),
         contentTextStyle:
-            const TextStyle(fontSize: 14, color: GherzaColors.inkSoft),
+            TextStyle(fontSize: 14, color: context.muted),
         title: Text(ctx.tr('logout_q')),
         content: Text(ctx.tr('logout_msg')),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
             child: Text(ctx.tr('cancel'),
-                style: const TextStyle(color: GherzaColors.inkSoft)),
+                style: TextStyle(color: context.muted)),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
             child: Text(ctx.tr('log_out'),
-                style: const TextStyle(color: GherzaColors.primary)),
+                style: TextStyle(color: context.accent)),
           ),
         ],
       ),
@@ -121,7 +122,7 @@ class SettingsPage extends StatelessWidget {
     final settings = context.read<SettingsCubit>();
     final s = context.watch<SettingsCubit>().state; // rebuild on changes
     return Scaffold(
-      backgroundColor: GherzaColors.cream,
+      backgroundColor: context.bg,
       body: SafeArea(
         child: BlocBuilder<AuthCubit, AuthState>(
           builder: (context, auth) {
@@ -134,15 +135,15 @@ class SettingsPage extends StatelessWidget {
                   children: [
                     IconButton(
                       tooltip: context.tr('back'),
-                      icon: const Icon(Icons.arrow_back,
-                          color: GherzaColors.ink),
+                      icon: Icon(Icons.arrow_back,
+                          color: context.ink),
                       onPressed: () => Navigator.of(context).maybePop(),
                     ),
                     Expanded(
                       child: Text(context.tr('settings'),
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
-                              fontSize: 20, color: GherzaColors.ink)),
+                          style: TextStyle(
+                              fontSize: 20, color: context.ink)),
                     ),
                     const SizedBox(width: 48),
                   ],
@@ -207,8 +208,8 @@ class SettingsPage extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
                   child: Text(context.tr('notif_note'),
-                      style: const TextStyle(
-                          fontSize: 13, color: GherzaColors.inkSoft)),
+                      style: TextStyle(
+                          fontSize: 13, color: context.muted)),
                 ),
                 const SizedBox(height: 24),
 
@@ -245,8 +246,8 @@ class SettingsPage extends StatelessWidget {
                         style: const TextStyle(fontSize: 16)),
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size.fromHeight(52),
-                      foregroundColor: GherzaColors.primary,
-                      side: const BorderSide(color: GherzaColors.primary),
+                      foregroundColor: context.accent,
+                      side: BorderSide(color: context.accent),
                       shape: const StadiumBorder(),
                     ),
                   ),
@@ -263,16 +264,16 @@ class SettingsPage extends StatelessWidget {
                 Center(
                   child: Column(
                     children: [
-                      const Text('Gherza',
+                      Text('Gherza',
                           style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
-                              color: GherzaColors.inkSoft)),
+                              color: context.muted)),
                       Text(
                           context.tr(
                               user != null ? 'signed_in' : 'guest_mode'),
-                          style: const TextStyle(
-                              fontSize: 12, color: GherzaColors.inkSoft)),
+                          style: TextStyle(
+                              fontSize: 12, color: context.muted)),
                     ],
                   ),
                 ),
@@ -293,8 +294,10 @@ class SettingsPage extends StatelessWidget {
       child: Ink(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(24),
-          gradient: const LinearGradient(
-            colors: [Color(0xFFF7EAF0), Color(0xFFEBD6E1)],
+          gradient: LinearGradient(
+            colors: context.isDark
+                ? const [AppColors.darkCard, AppColors.darkSoft]
+                : const [Color(0xFFF7EAF0), Color(0xFFEBD6E1)],
           ),
         ),
         child: InkWell(
@@ -309,18 +312,18 @@ class SettingsPage extends StatelessWidget {
                 CircleAvatar(
                   radius: 36,
                   backgroundColor:
-                      user == null ? Colors.white : GherzaColors.primary,
+                      user == null ? context.card : context.accent,
                   child: user == null
-                      ? const Icon(Icons.person_outline,
-                          size: 36, color: GherzaColors.primary)
+                      ? Icon(Icons.person_outline,
+                          size: 36, color: context.accent)
                       : Text(
                           user.name.isEmpty
                               ? '?'
                               : user.name[0].toUpperCase(),
-                          style: const TextStyle(
+                          style: TextStyle(
                               fontSize: 28,
                               fontWeight: FontWeight.w600,
-                              color: Colors.white)),
+                              color: context.onAccent)),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
@@ -328,19 +331,19 @@ class SettingsPage extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(user?.name ?? context.tr('guest'),
-                          style: const TextStyle(
+                          style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w600,
-                              color: GherzaColors.ink)),
+                              color: context.ink)),
                       const SizedBox(height: 2),
                       Text(user?.email ?? context.tr('login_signup'),
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                              fontSize: 14, color: GherzaColors.inkSoft)),
+                          style: TextStyle(
+                              fontSize: 14, color: context.muted)),
                     ],
                   ),
                 ),
-                const Icon(Icons.chevron_right, color: GherzaColors.inkSoft),
+                Icon(Icons.chevron_right, color: context.muted),
               ],
             ),
           ),
@@ -362,15 +365,15 @@ class _Section extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
       child: Row(
         children: [
-          Icon(icon, size: 20, color: GherzaColors.primary),
+          Icon(icon, size: 20, color: context.accent),
           const SizedBox(width: 8),
           Text(label,
-              style: const TextStyle(
+              style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
-                  color: GherzaColors.primary)),
+                  color: context.accent)),
           const SizedBox(width: 12),
-          const Expanded(child: Divider(color: GherzaColors.border)),
+          Expanded(child: Divider(color: context.border)),
         ],
       ),
     );
@@ -387,14 +390,14 @@ class _Group extends StatelessWidget {
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.card,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: GherzaColors.border),
+        border: Border.all(color: context.border),
       ),
       child: Column(
         children: [
           for (var i = 0; i < children.length; i++) ...[
-            if (i > 0) const Divider(height: 1, color: GherzaColors.border),
+            if (i > 0) Divider(height: 1, color: context.border),
             children[i],
           ],
         ],
@@ -429,10 +432,10 @@ class _Tile extends StatelessWidget {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: GherzaColors.blush,
+                color: context.soft,
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: Icon(icon, color: GherzaColors.primary, size: 22),
+              child: Icon(icon, color: context.accent, size: 22),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -440,14 +443,14 @@ class _Tile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(title,
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w500,
-                          color: GherzaColors.ink)),
+                          color: context.ink)),
                   if (subtitle != null)
                     Text(subtitle!,
-                        style: const TextStyle(
-                            fontSize: 13, color: GherzaColors.inkSoft)),
+                        style: TextStyle(
+                            fontSize: 13, color: context.muted)),
                 ],
               ),
             ),
@@ -472,11 +475,11 @@ class _Value extends StatelessWidget {
       children: [
         if (text.isNotEmpty)
           Text(text,
-              style: const TextStyle(
-                  fontSize: 15, color: GherzaColors.inkSoft)),
+              style: TextStyle(
+                  fontSize: 15, color: context.muted)),
         if (chevron) ...[
           const SizedBox(width: 4),
-          const Icon(Icons.chevron_right, color: GherzaColors.inkSoft),
+          Icon(Icons.chevron_right, color: context.muted),
         ],
       ],
     );
@@ -494,7 +497,7 @@ class _Toggle extends StatelessWidget {
       value: value,
       onChanged: onChanged,
       activeThumbColor: Colors.white,
-      activeTrackColor: GherzaColors.primary,
+      activeTrackColor: context.accent,
     );
   }
 }

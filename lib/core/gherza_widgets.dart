@@ -6,21 +6,14 @@ import '../theme.dart';
 
 // Shared look for Hind's pages (auth, stash, profile).
 //
-// Hind's pages import this file but it was not in the folder she sent, so it
-// was rebuilt from how the pages use it. The colors come from the app theme
-// (theme.dart) so these pages match the rest of the app.
-// If Hind has her own version, it can replace this file: the names are the same.
-
-class GherzaColors {
-  static const cream = AppColors.cream; // page background
-  static const ink = AppColors.ink; // main text
-  static const inkSoft = Color(0xFF7A6571); // secondary text
-  static const primary = AppColors.dustyPink; // buttons, links
-  static const blush = AppColors.blush; // soft pink fills
-  static const rose = AppColors.rose;
-  static const border = Color(0xFFF0DCE6);
-  static const danger = Color(0xFFB3261E); // errors, delete
-}
+// Colors come from the theme (theme.dart), so light and dark mode both work:
+//   context.bg      page background      context.ink     main text
+//   context.muted   secondary text       context.accent  buttons, links
+//   context.onAccent text on accent      context.soft    soft pink fills
+//   context.card    cards, fields        context.border  card borders
+//   context.danger  errors, delete
+// Don't use fixed colors like Colors.white for these: they stay light in
+// dark mode.
 
 bool isValidEmail(String v) =>
     RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v.trim());
@@ -40,7 +33,7 @@ void showGherzaSnack(
         // Without this, a snack with an action stays until it is dismissed.
         persist: false,
         behavior: SnackBarBehavior.floating,
-        backgroundColor: GherzaColors.ink,
+        backgroundColor: context.ink,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
     );
@@ -88,7 +81,7 @@ class GherzaField extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(fontSize: 12, color: GherzaColors.inkSoft),
+          style: TextStyle(fontSize: 12, color: context.muted),
         ),
         const SizedBox(height: 6),
         TextFormField(
@@ -100,23 +93,23 @@ class GherzaField extends StatelessWidget {
           obscureText: obscure,
           onFieldSubmitted: onSubmitted,
           inputFormatters: inputFormatters,
-          cursorColor: GherzaColors.primary,
-          style: const TextStyle(fontSize: 16, color: GherzaColors.ink),
+          cursorColor: context.accent,
+          style: TextStyle(fontSize: 16, color: context.ink),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: const TextStyle(color: GherzaColors.inkSoft),
+            hintStyle: TextStyle(color: context.muted),
             filled: true,
-            fillColor: Colors.white,
+            fillColor: context.card,
             suffixIcon: suffix,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 14,
               vertical: 14,
             ),
-            enabledBorder: border(GherzaColors.border),
-            focusedBorder: border(GherzaColors.primary, 1.5),
-            errorBorder: border(GherzaColors.danger),
-            focusedErrorBorder: border(GherzaColors.danger, 1.5),
-            errorStyle: const TextStyle(color: GherzaColors.danger),
+            enabledBorder: border(context.border),
+            focusedBorder: border(context.accent, 1.5),
+            errorBorder: border(context.danger),
+            focusedErrorBorder: border(context.danger, 1.5),
+            errorStyle: TextStyle(color: context.danger),
           ),
         ),
       ],
@@ -148,7 +141,7 @@ class GherzaButton extends StatelessWidget {
             height: 22,
             child: CircularProgressIndicator(
               strokeWidth: 2.5,
-              color: secondary ? GherzaColors.primary : Colors.white,
+              color: secondary ? context.accent : context.onAccent,
             ),
           )
         : Text(
@@ -163,8 +156,8 @@ class GherzaButton extends StatelessWidget {
         onPressed: tap,
         style: OutlinedButton.styleFrom(
           minimumSize: size,
-          foregroundColor: GherzaColors.primary,
-          side: const BorderSide(color: GherzaColors.primary),
+          foregroundColor: context.accent,
+          side: BorderSide(color: context.accent),
           shape: const StadiumBorder(),
         ),
         child: child,
@@ -174,10 +167,10 @@ class GherzaButton extends StatelessWidget {
       onPressed: tap,
       style: FilledButton.styleFrom(
         minimumSize: size,
-        backgroundColor: GherzaColors.primary,
-        foregroundColor: Colors.white,
-        disabledBackgroundColor: GherzaColors.primary.withValues(alpha: 0.7),
-        disabledForegroundColor: Colors.white,
+        backgroundColor: context.accent,
+        foregroundColor: context.onAccent,
+        disabledBackgroundColor: context.accent.withValues(alpha: 0.7),
+        disabledForegroundColor: context.onAccent,
         shape: const StadiumBorder(),
       ),
       child: child,
@@ -196,15 +189,15 @@ class GherzaBackButton extends StatelessWidget {
       child: Tooltip(
         message: context.tr('back'),
         child: Material(
-          color: GherzaColors.blush,
+          color: context.soft,
           shape: const CircleBorder(),
           child: InkWell(
             customBorder: const CircleBorder(),
             onTap: () => Navigator.of(context).maybePop(),
-            child: const SizedBox(
+            child: SizedBox(
               width: 44,
               height: 44,
-              child: Icon(Icons.chevron_left, color: GherzaColors.ink),
+              child: Icon(Icons.chevron_left, color: context.ink),
             ),
           ),
         ),
@@ -230,10 +223,10 @@ class GherzaCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(16);
     return Material(
-      color: Colors.white,
+      color: context.card,
       shape: RoundedRectangleBorder(
         borderRadius: radius,
-        side: const BorderSide(color: GherzaColors.border),
+        side: BorderSide(color: context.border),
       ),
       child: InkWell(
         borderRadius: radius,

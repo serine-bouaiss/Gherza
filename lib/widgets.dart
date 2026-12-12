@@ -15,7 +15,7 @@ String hoursLabel(BuildContext c, CrochetPattern p) =>
     '${p.hoursMin}-${p.hoursMax}${c.isAr ? ' Ø³' : 'h'}';
 
 String levelAndTime(BuildContext c, CrochetPattern p) =>
-    '${c.tr(levelKeys[p.level])} Â· ${hoursLabel(c, p)}';
+    '${c.tr(levelKeys[p.level])} · ${hoursLabel(c, p)}';
 
 /// Rounded white/dark card with a soft border.
 class AppCard extends StatelessWidget {

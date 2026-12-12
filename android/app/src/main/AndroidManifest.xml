@@ -2,7 +2,7 @@
     <!-- Needed in release builds: video covers, YouTube links, later Firebase. -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="gherza_mvp2"
+        android:label="Gherza"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

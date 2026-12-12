@@ -6,6 +6,7 @@ import '../../cubits/auth_cubit.dart';
 import '../../l10n.dart';
 import 'auth_service.dart';
 import 'verify_email_page.dart';
+import '../../theme.dart';
 
 class SignUpPage extends StatefulWidget {
   const SignUpPage({super.key});
@@ -58,7 +59,7 @@ class _SignUpPageState extends State<SignUpPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: GherzaColors.cream,
+      backgroundColor: context.bg,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
@@ -75,11 +76,11 @@ class _SignUpPageState extends State<SignUpPage> {
                           style: TextStyle(
                               fontSize: 26,
                               fontWeight: FontWeight.w600,
-                              color: GherzaColors.ink)),
+                              color: context.ink)),
                       const SizedBox(height: 8),
                       Text(context.tr('signup_sub'),
                           style: TextStyle(
-                              fontSize: 16, color: GherzaColors.inkSoft)),
+                              fontSize: 16, color: context.muted)),
                       const SizedBox(height: 20),
                       GherzaField(
                         label: context.tr('name'),
@@ -119,15 +120,15 @@ class _SignUpPageState extends State<SignUpPage> {
                               _hide
                                   ? Icons.visibility_outlined
                                   : Icons.visibility_off_outlined,
-                              color: GherzaColors.inkSoft),
+                              color: context.muted),
                           onPressed: () => setState(() => _hide = !_hide),
                         ),
                       ),
                       if (_error != null) ...[
                         const SizedBox(height: 12),
                         Text(_error!,
-                            style: const TextStyle(
-                                color: GherzaColors.danger, fontSize: 14)),
+                            style: TextStyle(
+                                color: context.danger, fontSize: 14)),
                       ],
                     ],
                   ),
@@ -141,7 +142,7 @@ class _SignUpPageState extends State<SignUpPage> {
               Text(
                 context.tr('accept_terms'),
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 12, color: GherzaColors.inkSoft),
+                style: TextStyle(fontSize: 12, color: context.muted),
               ),
             ],
           ),

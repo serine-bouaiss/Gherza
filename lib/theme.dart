@@ -93,6 +93,13 @@ ThemeData buildTheme(Brightness b) {
 extension Pal on BuildContext {
   bool get isDark => Theme.of(this).brightness == Brightness.dark;
 
+  /// Page background.
+  Color get bg => Theme.of(this).scaffoldBackgroundColor;
+
+  /// Errors and delete actions (lighter in dark mode so it can be read).
+  Color get danger =>
+      isDark ? const Color(0xFFF2B8B5) : const Color(0xFFB3261E);
+
   Color get card => isDark ? AppColors.darkCard : Colors.white;
 
   Color get soft => isDark ? AppColors.darkSoft : AppColors.blush;

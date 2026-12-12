@@ -9,6 +9,7 @@ import 'add_yarn_page.dart';
 import 'stash_models.dart';
 import '../../widgets.dart' show PageHeader;
 import '../page_parts.dart' show HeaderButtons;
+import '../../theme.dart';
 
 
 /// Stash tab: the user's yarns and tools (kept by the StashCubit and
@@ -40,7 +41,7 @@ class _StashPageState extends State<StashPage> {
     final item = await showModalBottomSheet<ToolItem>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: GherzaColors.cream,
+      backgroundColor: context.bg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -62,7 +63,7 @@ class _StashPageState extends State<StashPage> {
       context.tr('x_removed').replaceAll('{x}', item.name),
       action: SnackBarAction(
         label: context.tr('undo'),
-        textColor: GherzaColors.blush,
+        textColor: context.soft,
         onPressed: () => stash.saveYarn(item),
       ),
     );
@@ -76,7 +77,7 @@ class _StashPageState extends State<StashPage> {
       context.tr('x_removed').replaceAll('{x}', item.name),
       action: SnackBarAction(
         label: context.tr('undo'),
-        textColor: GherzaColors.blush,
+        textColor: context.soft,
         onPressed: () => stash.saveTool(item),
       ),
     );
@@ -85,12 +86,12 @@ class _StashPageState extends State<StashPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: GherzaColors.cream,
+      backgroundColor: context.bg,
       floatingActionButton: FloatingActionButton(
         onPressed: _tab == 0 ? _addYarn : _addTool,
         tooltip: context.tr(_tab == 0 ? 'add_yarn' : 'add_tool'),
-        backgroundColor: GherzaColors.primary,
-        foregroundColor: Colors.white,
+        backgroundColor: context.accent,
+        foregroundColor: context.onAccent,
         shape: const CircleBorder(),
         child: const Icon(Icons.add, size: 28),
       ),
@@ -157,7 +158,7 @@ class _StashPageState extends State<StashPage> {
                   decoration: BoxDecoration(
                     color: y.color,
                     shape: BoxShape.circle,
-                    border: Border.all(color: GherzaColors.border),
+                    border: Border.all(color: context.border),
                   ),
                 ),
                 const SizedBox(width: 14),
@@ -168,27 +169,27 @@ class _StashPageState extends State<StashPage> {
                       Text(y.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w600,
-                              color: GherzaColors.ink)),
+                              color: context.ink)),
                       const SizedBox(height: 2),
                       Text(
                           '${trStash(context, y.colorName)} · '
                           '${trStash(context, y.weight)}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                              fontSize: 12, color: GherzaColors.inkSoft)),
+                          style: TextStyle(
+                              fontSize: 12, color: context.muted)),
                     ],
                   ),
                 ),
                 const SizedBox(width: 8),
                 Text(y.quantityText(context),
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
-                        color: GherzaColors.ink)),
+                        color: context.ink)),
               ],
             ),
           ),
@@ -220,10 +221,10 @@ class _StashPageState extends State<StashPage> {
                 Container(
                   width: 44,
                   height: 44,
-                  decoration: const BoxDecoration(
-                      color: GherzaColors.blush, shape: BoxShape.circle),
-                  child: const Icon(Icons.edit_outlined,
-                      size: 20, color: GherzaColors.primary),
+                  decoration: BoxDecoration(
+                      color: context.soft, shape: BoxShape.circle),
+                  child: Icon(Icons.edit_outlined,
+                      size: 20, color: context.accent),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -231,24 +232,24 @@ class _StashPageState extends State<StashPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(t.name,
-                          style: const TextStyle(
+                          style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w600,
-                              color: GherzaColors.ink)),
+                              color: context.ink)),
                       if (t.detail.isNotEmpty) ...[
                         const SizedBox(height: 2),
                         Text(t.detail,
-                            style: const TextStyle(
-                                fontSize: 12, color: GherzaColors.inkSoft)),
+                            style: TextStyle(
+                                fontSize: 12, color: context.muted)),
                       ],
                     ],
                   ),
                 ),
                 Text('×${t.quantity}',
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
-                        color: GherzaColors.inkSoft)),
+                        color: context.muted)),
               ],
             ),
           ),
@@ -277,7 +278,7 @@ class _Swipe extends StatelessWidget {
         alignment: AlignmentDirectional.centerEnd,
         padding: const EdgeInsetsDirectional.only(end: 20),
         decoration: BoxDecoration(
-          color: GherzaColors.danger,
+          color: Theme.of(context).colorScheme.error,
           borderRadius: BorderRadius.circular(16),
         ),
         child: const Icon(Icons.delete_outline, color: Colors.white),
@@ -300,7 +301,7 @@ class _Segmented extends StatelessWidget {
       height: 44,
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: GherzaColors.blush,
+        color: context.soft,
         borderRadius: BorderRadius.circular(999),
       ),
       child: Row(
@@ -318,7 +319,7 @@ class _Segmented extends StatelessWidget {
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: i == index
-                          ? GherzaColors.primary
+                          ? context.accent
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(999),
                     ),
@@ -327,8 +328,8 @@ class _Segmented extends StatelessWidget {
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
                             color: i == index
-                                ? Colors.white
-                                : GherzaColors.primary)),
+                                ? context.onAccent
+                                : context.accent)),
                   ),
                 ),
               ),
@@ -352,16 +353,16 @@ class _EmptyState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 56, color: GherzaColors.rose),
+          Icon(icon, size: 56, color: AppColors.rose),
           const SizedBox(height: 12),
           Text(title,
-              style: const TextStyle(
+              style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
-                  color: GherzaColors.ink)),
+                  color: context.ink)),
           const SizedBox(height: 4),
           Text(message,
-              style: const TextStyle(color: GherzaColors.inkSoft)),
+              style: TextStyle(color: context.muted)),
         ],
       ),
     );
@@ -412,10 +413,10 @@ class _AddToolSheetState extends State<_AddToolSheet> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(context.tr('add_tool_title'),
-                style: const TextStyle(
+                style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
-                    color: GherzaColors.ink)),
+                    color: context.ink)),
             const SizedBox(height: 16),
             GherzaField(
               label: context.tr('name'),
@@ -438,31 +439,31 @@ class _AddToolSheetState extends State<_AddToolSheet> {
               children: [
                 Text(context.tr('quantity'),
                     style:
-                        const TextStyle(fontSize: 14, color: GherzaColors.ink)),
+                        TextStyle(fontSize: 14, color: context.ink)),
                 const Spacer(),
                 IconButton(
                   tooltip: context.tr('less'),
                   style: IconButton.styleFrom(
                       minimumSize: const Size(44, 44),
-                      side: const BorderSide(color: GherzaColors.primary)),
-                  icon: const Icon(Icons.remove, color: GherzaColors.primary),
+                      side: BorderSide(color: context.accent)),
+                  icon: Icon(Icons.remove, color: context.accent),
                   onPressed: _qty > 1 ? () => setState(() => _qty--) : null,
                 ),
                 SizedBox(
                   width: 56,
                   child: Text('$_qty',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w600,
-                          color: GherzaColors.ink)),
+                          color: context.ink)),
                 ),
                 IconButton(
                   tooltip: context.tr('more'),
                   style: IconButton.styleFrom(
                       minimumSize: const Size(44, 44),
-                      backgroundColor: GherzaColors.primary),
-                  icon: const Icon(Icons.add, color: Colors.white),
+                      backgroundColor: context.accent),
+                  icon: Icon(Icons.add, color: context.onAccent),
                   onPressed: () => setState(() => _qty++),
                 ),
               ],

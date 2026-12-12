@@ -6,6 +6,7 @@ import '../../core/gherza_widgets.dart';
 import '../../cubits/stash_cubit.dart';
 import '../../l10n.dart';
 import 'stash_models.dart';
+import '../../theme.dart';
 
 class AddYarnPage extends StatefulWidget {
   const AddYarnPage({super.key});
@@ -73,7 +74,7 @@ class _AddYarnPageState extends State<AddYarnPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: GherzaColors.cream,
+      backgroundColor: context.bg,
       body: SafeArea(
         child: Column(
           children: [
@@ -85,10 +86,10 @@ class _AddYarnPageState extends State<AddYarnPage> {
                   Expanded(
                     child: Text(context.tr('add_yarn'),
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w600,
-                            color: GherzaColors.ink)),
+                            color: context.ink)),
                   ),
                   const SizedBox(width: 44),
                 ],
@@ -111,8 +112,8 @@ class _AddYarnPageState extends State<AddYarnPage> {
                     ),
                     const SizedBox(height: 18),
                     Text(context.tr('color'),
-                        style: const TextStyle(
-                            fontSize: 12, color: GherzaColors.inkSoft)),
+                        style: TextStyle(
+                            fontSize: 12, color: context.muted)),
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 12,
@@ -133,14 +134,14 @@ class _AddYarnPageState extends State<AddYarnPage> {
                                   shape: BoxShape.circle,
                                   border: Border.all(
                                     color: i == _swatch
-                                        ? GherzaColors.primary
-                                        : GherzaColors.border,
+                                        ? context.accent
+                                        : context.border,
                                     width: i == _swatch ? 3 : 1,
                                   ),
                                 ),
                                 child: i == _swatch
-                                    ? const Icon(Icons.check,
-                                        size: 20, color: GherzaColors.ink)
+                                    ? Icon(Icons.check,
+                                        size: 20, color: context.ink)
                                     : null,
                               ),
                             ),
@@ -149,12 +150,12 @@ class _AddYarnPageState extends State<AddYarnPage> {
                     ),
                     const SizedBox(height: 6),
                     Text(trStash(context, _swatches[_swatch].name),
-                        style: const TextStyle(
-                            fontSize: 14, color: GherzaColors.ink)),
+                        style: TextStyle(
+                            fontSize: 14, color: context.ink)),
                     const SizedBox(height: 18),
                     Text(context.tr('weight'),
-                        style: const TextStyle(
-                            fontSize: 12, color: GherzaColors.inkSoft)),
+                        style: TextStyle(
+                            fontSize: 12, color: context.muted)),
                     const SizedBox(height: 6),
                     _Dropdown(
                       value: _weight,
@@ -197,9 +198,9 @@ class _AddYarnPageState extends State<AddYarnPage> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(context.tr('unit'),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                       fontSize: 12,
-                                      color: GherzaColors.inkSoft)),
+                                      color: context.muted)),
                               const SizedBox(height: 6),
                               _Dropdown(
                                 value: _unit,
@@ -246,18 +247,18 @@ class _Dropdown extends StatelessWidget {
       height: 50,
       padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.card,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: GherzaColors.border),
+        border: Border.all(color: context.border),
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
           value: value,
           isExpanded: true,
-          icon: const Icon(Icons.keyboard_arrow_down,
-              color: GherzaColors.inkSoft),
-          style: const TextStyle(fontSize: 16, color: GherzaColors.ink),
-          dropdownColor: Colors.white,
+          icon: Icon(Icons.keyboard_arrow_down,
+              color: context.muted),
+          style: TextStyle(fontSize: 16, color: context.ink),
+          dropdownColor: context.card,
           items: [
             for (final i in items)
               DropdownMenuItem(value: i, child: Text(label(i))),

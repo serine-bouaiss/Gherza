@@ -8,6 +8,7 @@ import 'auth_service.dart';
 import 'reset_password_page.dart';
 import 'signup_page.dart';
 import 'verify_email_page.dart';
+import '../../theme.dart';
 
 /// For actions that need an account (pin, start a project, add to stash):
 /// returns true right away if signed in, otherwise opens Log in and
@@ -79,7 +80,7 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: GherzaColors.cream,
+      backgroundColor: context.bg,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
@@ -96,11 +97,11 @@ class _LoginPageState extends State<LoginPage> {
                           style: TextStyle(
                               fontSize: 26,
                               fontWeight: FontWeight.w600,
-                              color: GherzaColors.ink)),
+                              color: context.ink)),
                       const SizedBox(height: 8),
                       Text(context.tr('login_sub'),
                           style: TextStyle(
-                              fontSize: 16, color: GherzaColors.inkSoft)),
+                              fontSize: 16, color: context.muted)),
                       const SizedBox(height: 20),
                       GherzaField(
                         label: context.tr('email'),
@@ -129,21 +130,21 @@ class _LoginPageState extends State<LoginPage> {
                               _hide
                                   ? Icons.visibility_outlined
                                   : Icons.visibility_off_outlined,
-                              color: GherzaColors.inkSoft),
+                              color: context.muted),
                           onPressed: () => setState(() => _hide = !_hide),
                         ),
                       ),
                       if (_error != null) ...[
                         const SizedBox(height: 12),
                         Text(_error!,
-                            style: const TextStyle(
-                                color: GherzaColors.danger, fontSize: 14)),
+                            style: TextStyle(
+                                color: context.danger, fontSize: 14)),
                       ],
                       Align(
                         alignment: AlignmentDirectional.centerEnd,
                         child: TextButton(
                           style: TextButton.styleFrom(
-                              foregroundColor: GherzaColors.primary,
+                              foregroundColor: context.accent,
                               minimumSize: const Size(44, 44)),
                           onPressed: () => Navigator.of(context).push(
                               MaterialPageRoute(
@@ -162,7 +163,7 @@ class _LoginPageState extends State<LoginPage> {
               const SizedBox(height: 4),
               TextButton(
                 style: TextButton.styleFrom(
-                    foregroundColor: GherzaColors.primary,
+                    foregroundColor: context.accent,
                     minimumSize: const Size(44, 44)),
                 onPressed: _openSignUp,
                 child: Text(context.tr('new_to_gherza')),

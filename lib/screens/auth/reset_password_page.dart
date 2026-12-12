@@ -5,6 +5,7 @@ import '../../core/gherza_widgets.dart';
 import '../../cubits/auth_cubit.dart';
 import '../../l10n.dart';
 import 'auth_service.dart';
+import '../../theme.dart';
 
 class ResetPasswordPage extends StatefulWidget {
   const ResetPasswordPage({super.key});
@@ -46,7 +47,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: GherzaColors.cream,
+      backgroundColor: context.bg,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
@@ -63,11 +64,11 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                           style: TextStyle(
                               fontSize: 26,
                               fontWeight: FontWeight.w600,
-                              color: GherzaColors.ink)),
+                              color: context.ink)),
                       const SizedBox(height: 8),
                       Text(context.tr('reset_sub'),
                           style: TextStyle(
-                              fontSize: 16, color: GherzaColors.inkSoft)),
+                              fontSize: 16, color: context.muted)),
                       const SizedBox(height: 20),
                       GherzaField(
                         label: context.tr('email'),
@@ -84,19 +85,19 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                         Container(
                           padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
-                            color: GherzaColors.blush,
+                            color: context.soft,
                             borderRadius: BorderRadius.circular(16),
                           ),
                           child: Row(
                             children: [
-                              const Icon(Icons.check_circle,
-                                  color: GherzaColors.primary),
+                              Icon(Icons.check_circle,
+                                  color: context.accent),
                               const SizedBox(width: 12),
                               Expanded(
                                 child: Text(
                                   context.tr('reset_sent'),
-                                  style: const TextStyle(
-                                      fontSize: 14, color: GherzaColors.ink),
+                                  style: TextStyle(
+                                      fontSize: 14, color: context.ink),
                                 ),
                               ),
                             ],

@@ -5,6 +5,7 @@ import '../../core/gherza_widgets.dart';
 import '../../cubits/auth_cubit.dart';
 import '../../l10n.dart';
 import 'auth_service.dart';
+import '../../theme.dart';
 
 /// Shown after sign up (and after log in with an unverified email).
 /// Closes with `true` once the email is verified.
@@ -60,7 +61,7 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
     final email =
         context.select((AuthCubit c) => c.state.pendingUser?.email) ?? '';
     return Scaffold(
-      backgroundColor: GherzaColors.cream,
+      backgroundColor: context.bg,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
@@ -71,29 +72,29 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
                   children: [
                     const GherzaBackButton(),
                     const SizedBox(height: 24),
-                    const Center(
+                    Center(
                       child: CircleAvatar(
                         radius: 40,
-                        backgroundColor: GherzaColors.blush,
+                        backgroundColor: context.soft,
                         child: Icon(Icons.mark_email_unread_outlined,
-                            size: 38, color: GherzaColors.primary),
+                            size: 38, color: context.accent),
                       ),
                     ),
                     const SizedBox(height: 20),
                     Text(context.tr('verify_title'),
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontSize: 26,
                             fontWeight: FontWeight.w600,
-                            color: GherzaColors.ink)),
+                            color: context.ink)),
                     const SizedBox(height: 8),
                     Text(
                         context
                             .tr('verify_sub')
                             .replaceAll('{x}', email),
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
-                            fontSize: 16, color: GherzaColors.inkSoft)),
+                        style: TextStyle(
+                            fontSize: 16, color: context.muted)),
                   ],
                 ),
               ),
@@ -109,7 +110,7 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
                   loading: _sending),
               TextButton(
                 style: TextButton.styleFrom(
-                    foregroundColor: GherzaColors.primary,
+                    foregroundColor: context.accent,
                     minimumSize: const Size(44, 44)),
                 onPressed: _useOther,
                 child: Text(context.tr('verify_other')),

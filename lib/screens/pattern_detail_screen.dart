@@ -227,7 +227,7 @@ class PatternDetailScreen extends StatelessWidget {
         for (final l in lines)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
-            child: Text('â€¢  $l', style: const TextStyle(fontSize: 16)),
+            child: Text('•  $l', style: const TextStyle(fontSize: 16)),
           ),
       ],
     );
@@ -246,7 +246,7 @@ class PatternDetailScreen extends StatelessWidget {
                 backgroundColor: context.soft,
                 side: BorderSide.none,
                 label: Text(
-                  '$abbr Â· ${stitchByAbbr(abbr)?.name.get(isAr) ?? ''}',
+                  '$abbr · ${stitchByAbbr(abbr)?.name.get(isAr) ?? ''}',
                   style: TextStyle(color: context.accent),
                 ),
               ),

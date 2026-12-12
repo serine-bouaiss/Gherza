@@ -45,7 +45,7 @@ class _ProfilePageState extends State<ProfilePage> {
     final pinned = samplePatterns.where((p) => pins.contains(p.id)).toList();
 
     return Scaffold(
-      backgroundColor: GherzaColors.cream,
+      backgroundColor: context.bg,
       body: SafeArea(
         child: BlocBuilder<AuthCubit, AuthState>(
           builder: (context, auth) {
@@ -76,32 +76,32 @@ class _ProfilePageState extends State<ProfilePage> {
                       Center(
                         child: CircleAvatar(
                           radius: 48,
-                          backgroundColor: GherzaColors.blush,
+                          backgroundColor: context.soft,
                           child: user == null
-                              ? const Icon(Icons.person_outline,
-                                  size: 44, color: GherzaColors.primary)
+                              ? Icon(Icons.person_outline,
+                                  size: 44, color: context.accent)
                               : Text(
                                   name.isEmpty ? '?' : name[0].toUpperCase(),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                       fontSize: 36,
                                       fontWeight: FontWeight.w600,
-                                      color: GherzaColors.primary),
+                                      color: context.accent),
                                 ),
                         ),
                       ),
                       const SizedBox(height: 12),
                       Center(
                         child: Text(name,
-                            style: const TextStyle(
+                            style: TextStyle(
                                 fontSize: 20,
                                 fontWeight: FontWeight.w600,
-                                color: GherzaColors.ink)),
+                                color: context.ink)),
                       ),
                       if (user != null) ...[
                         Center(
                           child: Text(user.email,
-                              style: const TextStyle(
-                                  fontSize: 14, color: GherzaColors.inkSoft)),
+                              style: TextStyle(
+                                  fontSize: 14, color: context.muted)),
                         ),
                         const SizedBox(height: 12),
                         Wrap(
@@ -146,20 +146,20 @@ class _ProfilePageState extends State<ProfilePage> {
                               horizontal: 16, vertical: 14),
                           child: Row(
                             children: [
-                              const Icon(Icons.timer_outlined,
-                                  color: GherzaColors.primary),
+                              Icon(Icons.timer_outlined,
+                                  color: context.accent),
                               const SizedBox(width: 12),
                               Expanded(
                                 child: Text(context.tr('time_crocheted'),
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                         fontSize: 15,
-                                        color: GherzaColors.ink)),
+                                        color: context.ink)),
                               ),
                               Text(fmtDuration(context, projects.totalSeconds),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                       fontSize: 18,
                                       fontWeight: FontWeight.w600,
-                                      color: GherzaColors.ink)),
+                                      color: context.ink)),
                             ],
                           ),
                         ),
@@ -200,8 +200,8 @@ class _ProfilePageState extends State<ProfilePage> {
                         ] else ...[
                           const SizedBox(height: 24),
                           Text(context.tr(_empty[_tab]),
-                              style: const TextStyle(
-                                  color: GherzaColors.inkSoft)),
+                              style: TextStyle(
+                                  color: context.muted)),
                         ],
                       ],
                     ],
@@ -223,25 +223,25 @@ class _ProfilePageState extends State<ProfilePage> {
       child: Container(
         padding: const EdgeInsets.fromLTRB(24, 24, 24, 28),
         decoration: BoxDecoration(
-          color: GherzaColors.blush,
+          color: context.soft,
           borderRadius: BorderRadius.circular(28),
         ),
         child: Column(
           children: [
-            const Icon(Icons.auto_awesome,
-                size: 32, color: GherzaColors.primary),
+            Icon(Icons.auto_awesome,
+                size: 32, color: context.accent),
             const SizedBox(height: 10),
             Text(context.tr('guest_title'),
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
-                    color: GherzaColors.ink)),
+                    color: context.ink)),
             const SizedBox(height: 8),
             Text(context.tr('guest_sub'),
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                    fontSize: 14, color: GherzaColors.inkSoft)),
+                style: TextStyle(
+                    fontSize: 14, color: context.muted)),
             const SizedBox(height: 20),
             GherzaButton(
               label: context.tr('login_signup'),
@@ -264,17 +264,17 @@ class _Chip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
-          color: GherzaColors.blush, borderRadius: BorderRadius.circular(99)),
+          color: context.soft, borderRadius: BorderRadius.circular(99)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 18, color: GherzaColors.primary),
+          Icon(icon, size: 18, color: context.accent),
           const SizedBox(width: 8),
           Text(label,
-              style: const TextStyle(
+              style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
-                  color: GherzaColors.primary)),
+                  color: context.accent)),
         ],
       ),
     );
@@ -291,7 +291,7 @@ class _Pill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? GherzaColors.primary : GherzaColors.blush,
+      color: selected ? context.accent : context.soft,
       shape: const StadiumBorder(),
       child: InkWell(
         customBorder: const StadiumBorder(),
@@ -302,7 +302,7 @@ class _Pill extends StatelessWidget {
               style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
-                  color: selected ? Colors.white : GherzaColors.primary)),
+                  color: selected ? context.onAccent : context.accent)),
         ),
       ),
     );
@@ -322,13 +322,13 @@ class _Stat extends StatelessWidget {
         child: Column(
           children: [
             Text('$value',
-                style: const TextStyle(
+                style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w600,
-                    color: GherzaColors.ink)),
+                    color: context.ink)),
             Text(label,
-                style: const TextStyle(
-                    fontSize: 12, color: GherzaColors.inkSoft)),
+                style: TextStyle(
+                    fontSize: 12, color: context.muted)),
           ],
         ),
       ),
